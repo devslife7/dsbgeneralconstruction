@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test"
+import { hostname } from "../lib/data/blob.json"
 
 test.beforeAll(async () => {
   const url = process.env.TEST_DATABASE_URL
@@ -69,10 +70,18 @@ test("owner login, edit, public review, moderation, contact and logout", async (
   test.skip(!url, "Requires a local dsb_test database and a production build")
   const db = new PrismaClient({ datasources: { db: { url } } })
   const inbox: { subject: string; text: string }[] = []
+  const uploaded = { url: "", pathname: "", size: 0, contentType: "image/webp" }
+  const deleted: string[] = []
   const server = createServer((req, res) => {
     let body = ""
     req.on("data", chunk => (body += chunk))
     req.on("end", () => {
+      if (req.url?.startsWith("/blob")) {
+        if (req.url === "/blob/delete") deleted.push(...JSON.parse(body).urls)
+        res.writeHead(200, { "content-type": "application/json" })
+        res.end(JSON.stringify(uploaded))
+        return
+      }
       inbox.push(JSON.parse(body))
       res.writeHead(200, { "content-type": "application/json" })
       res.end('{"id":"test-id"}')
@@ -107,10 +116,50 @@ test("owner login, edit, public review, moderation, contact and logout", async (
     expect(session?.expires).toBeGreaterThanOrEqual(beforeLogin + fourteenDays - 1)
     expect(session?.expires).toBeLessThanOrEqual(Date.now() / 1000 + fourteenDays + 1)
     await page.goto("/work/" + work.id)
-    await page.getByText("Edit", { exact: true }).click()
+    const edit = page.getByRole("button", { name: "Edit", exact: true })
+    const dialog = page.getByRole("dialog", { name: "Edit project" })
+    const picker = dialog.locator('input[type="file"]')
+    const photo = "public/projects/sage-kitchen-2.webp"
+    await page.route("https://vercel.com/api/blob/**", async route => {
+      const request = route.request()
+      uploaded.pathname = new URL(request.url()).searchParams.get("pathname")!
+      uploaded.url = "https://" + hostname + "/" + uploaded.pathname
+      uploaded.size = request.postDataBuffer()!.length
+      await route.fulfill({ json: uploaded })
+    })
+    await page.route(/\/_next\/image\?url=https.*uploads/, route => route.fulfill({ path: photo }))
+    await page.setViewportSize({ width: 375, height: 667 })
+    await edit.click()
+    await dialog.getByLabel("Remove photo 1").click()
+    await dialog.getByText("Save changes").click()
+    await expect(dialog.getByRole("alert")).toContainText("at least one")
+    const chooser = page.waitForEvent("filechooser")
+    await dialog.getByRole("button", { name: "Add photos or videos" }).click()
+    await (await chooser).setFiles(photo)
+    await picker.setInputFiles("public/projects/oak-stairs-1.webp")
+    await expect(dialog.getByRole("img")).toHaveCount(2)
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await dialog.getByLabel("Remove photo 2").click()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    expect(uploaded.url).toBe("")
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await edit.click()
+    await expect(dialog.getByRole("img", { name: "Project photo 1" })).toBeVisible()
+    await picker.setInputFiles(photo)
     await page.getByLabel("Title", { exact: true }).fill("Updated project")
     await page.getByText("Save changes").click()
     await expect(page.locator("h1")).toHaveText("Updated project")
+    expect(uploaded.pathname).toMatch(/^uploads\/.+\.webp$/)
+    await page.reload()
+    await page.getByRole("button", { name: "Next photo" }).click()
+    await expect(page.getByText("2 / 2")).toBeVisible()
+    await edit.click()
+    await dialog.getByLabel("Remove photo 2").click()
+    await dialog.getByText("Save changes").click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole("img", { name: "Updated project, photo 1" })).toBeVisible()
+    expect(deleted).toEqual([uploaded.pathname])
     const visitor = await browser.newPage()
     await visitor.goto("/work/" + work.id)
     await visitor.getByText("Add Review +").click()

@@ -34,7 +34,7 @@ export default async function Detail({ params }: Props) {
         >
           <ArrowLeft size={18} /> Back
         </Link>
-        <ImageGallery key={work.id} urlList={work.files} title={work.title} />
+        <ImageGallery key={JSON.stringify([work.id, work.files])} urlList={work.files} title={work.title} />
       </div>
       <div className="mx-auto mt-5 min-w-0 basis-2/4 break-words sm:max-w-sm">
         {!work.published && <p className="mb-3 text-gray-500">Private project</p>}

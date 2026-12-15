@@ -194,6 +194,45 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
     send.mockResolvedValueOnce({ error: { message: "failed" } })
     expect((await sendContactEmail(details)).success).toBe(false)
   })
+  it("replaces project media while preserving hidden files and reusable samples", async () => {
+    expect(await verifyCode(await issue())).toBe(true)
+    const base = "https://" + hostname + "/"
+    const legacy = "https://example.org/archive.jpg"
+    const sample = base + "samples/v1/kitchen-1.webp"
+    const local = "/projects/sage-kitchen-1.webp"
+    const files = [legacy, sample, local]
+    const { id } = await prisma.work.create({ data: { title: "Original title", files } })
+    const data = { id, title: "Updated title", description: "Project details" }
+    const removedFiles = ["/samples/v1/kitchen-1.webp", local]
+    const { pathname } = await authorizeUpload("image/png", 200)
+    const added = base + pathname
+    try {
+      await expect(updateWork({ ...data, removedFiles })).rejects.toThrow()
+      await expect(updateWork({ ...data, removedFiles: [legacy] })).rejects.toThrow()
+      await expect(updateWork({ ...data, addedFiles: [base + "samples/v1/porch-1.webp"] })).rejects.toThrow()
+      const tooMany = Array.from({ length: 14 }, () => base + "uploads/" + crypto.randomUUID() + ".png")
+      await expect(updateWork({ ...data, addedFiles: tooMany })).rejects.toThrow("Invalid project media")
+      vi.mocked(head).mockRejectedValueOnce(Error("Upload missing"))
+      await expect(updateWork({ ...data, removedFiles, addedFiles: [added] })).rejects.toThrow(
+        "Upload missing"
+      )
+      expect(await prisma.work.findUnique({ where: { id } })).toMatchObject({
+        files,
+        title: "Original title"
+      })
+      vi.mocked(head).mockResolvedValueOnce({ url: added, size: 200, contentType: "image/png" } as Awaited<
+        ReturnType<typeof head>
+      >)
+      await updateWork({ ...data, removedFiles, addedFiles: [added] })
+      expect(await prisma.work.findUnique({ where: { id } })).toMatchObject({ files: [legacy, added] })
+      expect(await project(String(id), true)).toMatchObject({ files: [added], published: false })
+      expect(del).not.toHaveBeenCalled()
+    } finally {
+      vi.mocked(head).mockReset()
+      vi.mocked(del).mockReset()
+      await prisma.work.delete({ where: { id } })
+    }
+  })
   it("signs uploads, validates object metadata and keeps ratings and publication state consistent", async () => {
     expect(await verifyCode(await issue())).toBe(true)
     await expect(authorizeUpload("text/html", 1)).rejects.toThrow()

@@ -22,6 +22,7 @@ export default defineConfig({
           RESEND_FROM_EMAIL: "sender@dsb.example",
           RESEND_API_KEY: "re_fake",
           RESEND_BASE_URL: "http://127.0.0.1:54983",
+          VERCEL_BLOB_API_URL: "http://127.0.0.1:54983/blob",
           BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_abcdef1234567890_testonly"
         }
       }

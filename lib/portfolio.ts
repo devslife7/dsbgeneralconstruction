@@ -8,7 +8,9 @@ import type { Work } from "@prisma/client"
 import { hostname } from "./data/blob.json"
 
 // Existing sample blobs have the previous initials baked into the drawings.
-function displayFile(file: string) {
+export function displayFile(file: string) {
+  if (file.startsWith("/projects/")) return file
+  if (!file.startsWith("https://" + hostname + "/")) return null
   const path = file.slice(("https://" + hostname).length)
   return /^\/samples\/v1\/(kitchen|porch|shelving|fence)-[12]\.webp$/.test(path) ? path : file
 }
@@ -17,9 +19,7 @@ function displayFile(file: string) {
 function withSupportedFiles<T extends Work>(work: T): T {
   return {
     ...work,
-    files: work.files
-      .filter(file => file.startsWith("/projects/") || file.startsWith("https://" + hostname + "/"))
-      .map(displayFile)
+    files: work.files.map(displayFile).filter(file => file !== null)
   }
 }
 

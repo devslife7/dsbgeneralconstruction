@@ -1,4 +1,5 @@
 export const MAX_FILE_SIZE = 10_000_000 // 10MB
+export const MAX_PROJECT_FILES = 15
 export const ACCEPTED_FILE_TYPES = [
   "image/jpeg",
   "image/jpg",
