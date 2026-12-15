@@ -21,6 +21,32 @@ test.beforeAll(async () => {
   }
 })
 
+test("project stars preview a rating and open a review ready for a name", async ({ page }) => {
+  test.skip(!process.env.TEST_DATABASE_URL, "Requires a published database project")
+  await page.goto("/work/sample-kitchen")
+  const stars = page.getByRole("button", { name: /Rate this project/ })
+  const second = stars.nth(1)
+  await stars.last().hover()
+  await expect(stars.locator("svg.text-primary")).toHaveCount(5)
+  await second.hover()
+  await expect(stars.locator("svg.text-primary")).toHaveCount(2)
+  await expect(stars.first().locator("svg")).toHaveClass(/text-primary/)
+  await expect(second.locator("svg")).toHaveClass(/text-primary/)
+  const addReview = page.getByRole("button", { name: "Add Review +" })
+  await addReview.hover()
+  await expect(stars.locator("svg.text-primary")).toHaveCount(0)
+
+  await second.click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByRole("radio", { name: "2 stars" })).toBeChecked()
+  await expect(dialog.locator('svg[fill="currentColor"]')).toHaveCount(2)
+  await expect(dialog.getByLabel("Name", { exact: true })).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(dialog).not.toBeVisible()
+  await addReview.click()
+  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0)
+})
+
 test("public navigation, metadata, mobile gallery and contact validation", async ({ page }) => {
   const errors: string[] = []
   page.on("pageerror", error => errors.push(error.message))
@@ -163,7 +189,13 @@ test("owner login, edit, public review, moderation, contact and logout", async (
     const visitor = await browser.newPage()
     await visitor.goto("/work/" + work.id)
     await visitor.getByText("Add Review +").click()
-    await visitor.getByLabel("Rating").selectOption("4")
+    const rating = visitor.getByRole("group", { name: "Rating" })
+    await expect(rating.locator('svg[fill="none"]')).toHaveCount(5)
+    await rating.getByRole("radio", { name: "5 stars" }).click()
+    await expect(rating.locator('svg[fill="currentColor"]')).toHaveCount(5)
+    await visitor.keyboard.press("ArrowLeft")
+    await expect(rating.getByRole("radio", { name: "4 stars" })).toBeChecked()
+    await expect(rating.locator('svg[fill="currentColor"]')).toHaveCount(4)
     await visitor.getByLabel("Name", { exact: true }).fill("Local reviewer")
     await visitor.getByLabel("Comment").fill("Local test review")
     await visitor.getByText("Post review").click()

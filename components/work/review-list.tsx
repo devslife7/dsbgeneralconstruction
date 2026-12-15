@@ -6,6 +6,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import ReviewForm from "./forms/ReviewForm"
 import { Modal } from "../ui/modal"
+import Rating from "../ui/rating"
 
 function ReviewActions({ review }: { review: Review }) {
   const [busy, setBusy] = useState(false)
@@ -57,22 +58,33 @@ export default function ReviewList({
   reviews,
   admin,
   workId,
-  published
+  canReview,
+  ratingCount,
+  ratingAvg
 }: {
   reviews: Review[]
   admin: boolean
   workId: number
-  published: boolean
+  canReview: boolean
+  ratingCount: number
+  ratingAvg: number
 }) {
-  const [open, setOpen] = useState(false)
+  // null closes the dialog, while zero opens it without a selected star.
+  const [initialRating, setInitialRating] = useState<number | null>(null)
+  const setOpen = (open: boolean) => setInitialRating(open ? 0 : null)
   return (
-    <section className="mt-6">
+    <section className="mt-2">
       <h2 className="sr-only">Reviews</h2>
-      {published && (
-        <Modal open={open} onOpenChange={setOpen}>
-          <Modal.Trigger className="cta px-3 text-sm">Add Review +</Modal.Trigger>
+      <Rating
+        ratingAvg={ratingAvg}
+        ratingCount={ratingCount}
+        onRate={canReview ? setInitialRating : undefined}
+      />
+      {canReview && (
+        <Modal open={initialRating !== null} onOpenChange={setOpen}>
+          <Modal.Trigger className="cta mt-6 px-3 text-sm">Add Review +</Modal.Trigger>
           <Modal.Content title="Review this project">
-            <ReviewForm workId={workId} setFormOpen={setOpen} />
+            <ReviewForm workId={workId} setFormOpen={setOpen} initialRating={initialRating ?? 0} />
           </Modal.Content>
         </Modal>
       )}

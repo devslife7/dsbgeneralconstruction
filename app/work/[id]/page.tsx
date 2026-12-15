@@ -5,7 +5,6 @@ import { project, workPath } from "@/lib/portfolio"
 import { pageMeta } from "@/lib/site"
 import { isVideo } from "@/lib/utils"
 import { notFound } from "next/navigation"
-import Rating from "@/components/ui/rating"
 import WorkOptions from "@/components/work/work-options"
 import ImageGallery from "@/components/work/image-gallery"
 import ReviewList from "@/components/work/review-list"
@@ -41,18 +40,14 @@ export default async function Detail({ params }: Props) {
         <h1 className="text-xl font-semibold">{work.title}</h1>
         {admin && work.id > 0 && <WorkOptions work={work} />}
         <p className="mt-1 text-gray-500">{work.description}</p>
-        <div className="mt-2 flex items-center">
-          <Rating
-            size={20}
-            readOnly
-            ratingCount={work.ratingCount}
-            ratingAvg={Number((work.ratingAvg ?? 0).toFixed(1))}
-            className="text-base"
-          />
-        </div>
-        {work.id > 0 && (
-          <ReviewList reviews={work.Reviews} admin={admin} workId={work.id} published={work.published} />
-        )}
+        <ReviewList
+          reviews={work.Reviews}
+          admin={admin}
+          workId={work.id}
+          canReview={work.id > 0 && work.published}
+          ratingCount={work.ratingCount}
+          ratingAvg={Number((work.ratingAvg ?? 0).toFixed(1))}
+        />
       </div>
     </section>
   )
