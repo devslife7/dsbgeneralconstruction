@@ -22,7 +22,7 @@ The sample setup has already run. On an empty test environment, run `npm run sam
 
 ## Owner access
 
-Open `/admin` and enter the address in `CONTACT_EMAIL`. Only that mailbox can receive codes. Use a private mailbox with a single owner. The code expires in ten minutes and works in the requesting browser. Five incorrect guesses invalidate the challenge. Wait a minute between requests. The eight-hour session is revocable via **Sign out**, and a new sign-in replaces the previous session.
+Open `/admin` and enter the address in `CONTACT_EMAIL`. Only that mailbox can receive codes. Use a private mailbox with a single owner. The six-digit code expires in ten minutes and works in the requesting browser. Five incorrect guesses invalidate the challenge. Wait a minute between requests. The session expires 14 days after sign-in. **Sign out** ends it immediately, and a new sign-in replaces the previous session.
 
 The owner can add, edit, hide or delete projects in `/work` and remove reviews on project pages. Hiding a project removes its listing and public page. Bundled photos and Vercel Blob files have public URLs. Hiding a listing does not revoke those URLs. Homepage and service images are selected separately in the source. Deleting a project also deletes its reviews and files uploaded through the app under `uploads/`. Bundled images and reusable sample drawings remain available.
 

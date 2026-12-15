@@ -95,9 +95,16 @@ test("owner login, edit, public review, moderation, contact and logout", async (
     await page.getByText("Email a sign-in code").click()
     await expect(page.getByLabel("One-time code")).toBeVisible()
     expect(inbox.length).toBe(1)
-    await page.getByLabel("One-time code").fill(inbox[0].text.match(/\d{8}/)![0])
+    const input = page.getByLabel("One-time code")
+    await expect(input).toHaveAttribute("maxlength", "6")
+    await input.fill(inbox[0].text.match(/\b\d{6}\b/)![0])
+    const beforeLogin = Date.now() / 1000
     await page.getByText("Verify code").click()
     await expect(page.getByText("Add project")).toBeVisible()
+    const session = (await page.context().cookies()).find(cookie => cookie.name === "dsb-session")
+    const fourteenDays = 14 * 24 * 60 * 60
+    expect(session?.expires).toBeGreaterThanOrEqual(beforeLogin + fourteenDays - 1)
+    expect(session?.expires).toBeLessThanOrEqual(Date.now() / 1000 + fourteenDays + 1)
     await page.goto("/work/" + work.id)
     await page.getByText("Edit", { exact: true }).click()
     await page.getByLabel("Title", { exact: true }).fill("Updated project")

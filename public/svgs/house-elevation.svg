@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" fill="none" stroke="#888680" stroke-width="1.1" stroke-linejoin="round">
+  <defs>
+    <g id="window">
+      <path d="M0 0h14v22H0zM-2 23h18M7 0v22M0 11h14"/>
+      <path stroke-width=".6" d="M0 5h14M0 17h14"/>
+    </g>
+    <g id="dormer">
+      <path fill="#232323" d="M0 15 14 0l14 15v21H0z"/>
+      <path d="M-3 15 14-3l17 18M0 15h28M9 36V19h10v17M14 19v17M9 27h10"/>
+    </g>
+    <g id="garage">
+      <path d="M0 34V0h44v34M0 9h44M0 17h44M0 25h44M2 2h40v5H2zM12 2v5M22 2v5M32 2v5"/>
+    </g>
+  </defs>
+  <g stroke-width=".6" opacity=".55">
+    <path d="M0 112h360M18 57h324M100 14h173M115 6v114M176 0v120M240 5v115M315 34v86"/>
+    <path stroke-dasharray="4 4" d="M14 67h330M176 5v110M274 25v92"/>
+  </g>
+  <path d="M35 77v35h280V77M67 46V29h13v12M64 29v-4h19v4zM98 40H65L28 74h70M29 77h69"/>
+  <use href="#garage" x="42" y="78"/>
+  <path d="M210 39h83l33 35H215M321 77H213M239 38V27h12v11M237 27v-4h16v4z"/>
+  <use href="#window" x="232" y="83"/>
+  <use href="#window" x="262" y="83"/>
+  <use href="#window" x="292" y="83"/>
+  <path fill="#232323" d="M93 57l29-43h118l22 43z"/>
+  <use href="#dormer" x="115" y="21"/>
+  <use href="#dormer" x="214" y="21"/>
+  <path d="M93 57h169l-3 4H96zM102 61v51M107 61v51M250 61v8M120 64h111"/>
+  <path fill="#232323" d="M138 112V46l38-37 38 37v66z"/>
+  <path d="m131 49 45-44 45 44M138 46h76M138 50h76M144 50v18M208 50v18"/>
+  <circle cx="176" cy="31" r="7"/>
+  <path d="M169 31h14M176 24v14"/>
+  <use href="#window" x="116" y="82"/>
+  <use href="#window" x="149" y="54"/>
+  <use href="#window" x="169" y="54"/>
+  <use href="#window" x="189" y="54"/>
+  <use href="#window" x="216" y="82"/>
+  <path fill="#232323" d="M95 81l7-13h148l10 13z"/>
+  <path d="M95 84h165M103 84v28h4V84M137 84v28h4V84M211 84v28h4V84M247 84v28h4V84M102 108h148M168 108V87h16v21M165 108V87h-6v21M187 108V87h6v21M154 112v-2h44v2"/>
+  <path stroke="#ff9100" stroke-width="1.5" d="m131 49 45-44 45 44M95 81h165M28 74l37-34h34M252 39h41l33 35"/>
+</svg>

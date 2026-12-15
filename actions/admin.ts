@@ -15,6 +15,7 @@ import {
   writeCookie
 } from "@/lib/auth"
 import { mailOwner, owner } from "@/lib/mail"
+import { adminEmail } from "@/lib/admin-email"
 
 function challengeDigest(challenge: string, code: string) {
   return hash(challenge) + "." + hash(challenge + code)
@@ -29,19 +30,14 @@ export async function requestCode(address: string) {
   }
   try {
     if (!(await withinLimit("otp", 5))) return
-    const code = randomInt(10000000, 100000000).toString()
+    const code = randomInt(100_000, 1_000_000).toString()
     const digest = challengeDigest(challenge, code)
     const issued = await prisma.$executeRaw`
       INSERT INTO "AdminLogin" ("email","digest","requestedAt") VALUES (${email},${digest},(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))
       ON CONFLICT ("email") DO UPDATE SET digest=EXCLUDED.digest, "requestedAt"=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'), attempts=0
       WHERE "AdminLogin"."requestedAt" <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-interval '60 seconds'`
     if (!issued) return
-    await mailOwner(
-      `${business.name} admin sign-in code`,
-      "Your one-time code is " +
-        code +
-        ". It expires in 10 minutes. Enter it in the browser where you requested it. Ignore this email if you did not request access."
-    )
+    await mailOwner(`${business.name} admin sign-in code`, await adminEmail(code, codeSeconds / 60))
     await writeCookie(challengeCookie, challenge, codeSeconds)
   } catch {
     // Return the same response for unknown addresses, throttling and mail failures.
@@ -53,7 +49,7 @@ export async function verifyCode(code: string) {
   const jar = await cookies()
   const challenge = jar.get(challengeCookie)?.value
   const email = owner()
-  if (!email || !challenge || typeof code !== "string" || !/^\d{8}$/.test(code)) return false
+  if (!email || !challenge || typeof code !== "string" || !/^\d{6}$/.test(code)) return false
   const session = token()
   // Consume the challenge under the row lock so only one concurrent request can win.
   const valid = await prisma.$transaction(async tx => {

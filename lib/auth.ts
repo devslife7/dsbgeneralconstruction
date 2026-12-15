@@ -6,7 +6,7 @@ import { owner } from "./mail"
 
 export const sessionCookie = "dsb-session"
 export const challengeCookie = "dsb-challenge"
-export const sessionSeconds = 8 * 60 * 60
+export const sessionSeconds = 14 * 24 * 60 * 60
 export const codeSeconds = 10 * 60
 export const token = () => randomBytes(32).toString("hex")
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex")

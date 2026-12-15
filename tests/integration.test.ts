@@ -5,6 +5,7 @@ import { getPayloadFromClientToken } from "@vercel/blob/client"
 import { hostname } from "@/lib/data/blob.json"
 vi.mock("@vercel/blob", () => ({ head: vi.fn(), del: vi.fn() }))
 import { requestCode, verifyCode, signOut } from "@/actions/admin"
+import { adminEmail } from "@/lib/admin-email"
 import { addReview, deleteReview } from "@/actions/review"
 import { addWork, updateWork, removeWork, setPublished } from "@/actions/work"
 import { authorizeUpload } from "@/actions/blob"
@@ -58,6 +59,19 @@ it("does not send codes to addresses outside the allowlist", async () => {
   expect(send).not.toHaveBeenCalled()
   expect(jar.has(sessionCookie)).toBe(false)
 })
+it("includes the same selectable sign-in code and expiry in HTML and plain text", async () => {
+  const { text, html, attachments } = await adminEmail("624803", 10)
+  expect(text).toContain("624803")
+  expect(text).toContain("10 minutes")
+  expect(html).toContain(">624803</p>")
+  expect(html).toContain("10 minutes")
+  expect(html).toContain("browser where you requested it")
+  expect(attachments).toHaveLength(2)
+  for (const image of attachments!) {
+    expect(html).toContain(`src="cid:${image.contentId}"`)
+    expect(image.content.length).toBeGreaterThan(0)
+  }
+})
 describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
   const owner = "owner@dsb.example"
   beforeAll(() => {
@@ -77,8 +91,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
   async function issue() {
     await requestCode(owner.toUpperCase())
     expect(send).toHaveBeenCalledOnce()
-    return send.mock.calls[0][0].text.match(/\d{8}/)[0]
+    const { text, html, attachments } = send.mock.calls[0][0]
+    const code = text.match(/\b\d{6}\b/)[0]
+    expect(html).toContain(`>${code}</p>`)
+    expect(attachments).toHaveLength(2)
+    return code
   }
+  it("accepts only six-digit codes", async () => {
+    const code = await issue()
+    for (const invalid of ["12345", "12345678", "12345a"]) {
+      expect(await verifyCode(invalid)).toBe(false)
+    }
+    const login = await prisma.adminLogin.findUniqueOrThrow({ where: { email: owner } })
+    expect(login.attempts).toBe(0)
+    expect(await verifyCode(code)).toBe(true)
+  })
   it("enforces browser binding, cooldown, one use, logout and session revocation", async () => {
     const code = await issue()
     await requestCode(owner)
@@ -97,9 +124,23 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
     jar.set(sessionCookie, old)
     expect(await isAdmin()).toBe(false)
   })
+  it("expires the session exactly 14 days after sign-in even with recent activity", async () => {
+    const code = await issue()
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      expect(await verifyCode(code)).toBe(true)
+      const expiry = Date.now() + 14 * 24 * 60 * 60 * 1000
+      vi.setSystemTime(expiry - 1)
+      expect(await isAdmin()).toBe(true)
+      vi.setSystemTime(expiry)
+      expect(await isAdmin()).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it("locks after five incorrect codes", async () => {
     const code = await issue()
-    for (let i = 0; i < 5; i++) expect(await verifyCode("00000000")).toBe(false)
+    for (let i = 0; i < 5; i++) expect(await verifyCode("000000")).toBe(false)
     expect(await verifyCode(code)).toBe(false)
   })
   it("expires codes", async () => {
@@ -115,6 +156,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
       replyTo: details.email,
       text: expect.stringContaining(details.message)
     })
+    expect(send.mock.calls[0][0].html).toBeUndefined()
+    expect(send.mock.calls[0][0].attachments).toBeUndefined()
     send.mockResolvedValueOnce({ error: { message: "failed" } })
     expect((await sendContactEmail(details)).success).toBe(false)
   })

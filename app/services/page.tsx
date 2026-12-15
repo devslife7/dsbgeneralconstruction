@@ -16,7 +16,11 @@ export default function ServicesPage() {
     <div className="grid xl:container max-sm:space-y-4 sm:grid-cols-2 sm:gap-4 lg:mx-auto lg:grid-cols-3 xl:px-8">
       {servicesData.map((service, idx) => {
         return (
-          <div key={idx} className="relative text-center sm:max-w-sm sm:pb-20">
+          <div
+            key={service.id}
+            id={service.id}
+            className="relative scroll-mt-4 text-center target:outline target:outline-2 target:-outline-offset-2 target:outline-primary sm:max-w-sm sm:pb-20"
+          >
             <div className="relative mx-auto h-[12rem] max-w-xl sm:h-[18rem] sm:max-w-sm">
               <Image
                 src={service.src}

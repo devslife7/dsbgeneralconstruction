@@ -41,7 +41,7 @@ export default function SimplifiedContactSection({
         </p>
       </div>
 
-      <div className="flex w-full items-start">
+      <div id={page ? "estimate" : undefined} className="flex w-full scroll-mt-5 items-start">
         <div className="w-full">
           <ContactForm />
         </div>

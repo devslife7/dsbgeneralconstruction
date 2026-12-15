@@ -34,7 +34,7 @@ export default function AdminForm() {
       {sent ? (
         <>
           <p role="status">
-            If your email is authorized, enter the eight-digit code in this browser within 10 minutes. Allow a
+            If your email is authorized, enter the six-digit code in this browser within 10 minutes. Allow a
             minute before requesting another.
           </p>
           <label>
@@ -44,7 +44,8 @@ export default function AdminForm() {
               required
               name="value"
               inputMode="numeric"
-              pattern="[0-9]{8}"
+              pattern="[0-9]{6}"
+              maxLength={6}
               autoComplete="one-time-code"
             />
           </label>
