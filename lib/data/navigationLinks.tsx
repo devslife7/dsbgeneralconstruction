@@ -10,6 +10,10 @@ export const navigationLinks: NavLinkType[] = [
     href: "/work"
   },
   {
+    label: "Gallery",
+    href: "/gallery"
+  },
+  {
     label: "Services",
     href: "/services"
   },

@@ -6,11 +6,54 @@ import { prisma } from "@/lib/db"
 import { checkMedia, removeMedia } from "@/lib/storage"
 import { requireAdmin } from "@/lib/auth"
 import { MAX_PROJECT_FILES } from "@/lib/constants"
-import { displayFile } from "@/lib/portfolio"
+import { displayFile, publicProject } from "@/lib/portfolio"
+import { isVideo } from "@/lib/utils"
 
 function refresh() {
   revalidatePath("/work", "layout")
+  revalidatePath("/gallery")
   revalidatePath("/sitemap.xml")
+}
+
+async function galleryProject(id: number) {
+  await requireAdmin()
+  const work = await prisma.work.findUniqueOrThrow({ where: { id: idSchema.parse(id) } })
+  if (!publicProject(work)) throw Error("Project unavailable")
+  return work
+}
+
+export async function setGalleryVisibility(workId: number, src: string, visible: boolean) {
+  const work = await galleryProject(workId)
+  if (
+    typeof visible !== "boolean" ||
+    typeof src !== "string" ||
+    isVideo(src) ||
+    !work.files.some(file => displayFile(file) === src)
+  )
+    throw Error("Invalid gallery photo")
+
+  const photo = { workId, src }
+  if (visible) await prisma.galleryExclusion.deleteMany({ where: photo })
+  else await prisma.galleryExclusion.upsert({ where: { workId_src: photo }, create: photo, update: {} })
+  revalidatePath("/gallery")
+}
+
+export async function addGalleryPhotos(id: number, photos: string[]) {
+  const { files } = await galleryProject(id)
+  const added = WorkSchemaServer.shape.files.parse(photos)
+  const next = [...files, ...added]
+  if (next.filter(displayFile).length > MAX_PROJECT_FILES || new Set(next).size !== next.length)
+    throw Error("Invalid project media")
+  await Promise.all(
+    added.map(async file => {
+      if (isVideo(file) || !(await checkMedia(file)).startsWith("image/")) throw Error("Expected an image")
+    })
+  )
+  await prisma.work.update({
+    where: { id, published: true, files: { equals: files } },
+    data: { files: next }
+  })
+  refresh()
 }
 
 export async function removeWork(id: number) {

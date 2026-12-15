@@ -28,6 +28,7 @@ export async function checkMedia(file: string, allowSample = false) {
     !ACCEPTED_FILE_TYPES.includes(meta.contentType)
   )
     throw Error("Invalid project media")
+  return meta.contentType
 }
 
 export async function removeMedia(files: string[]) {

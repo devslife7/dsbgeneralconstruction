@@ -1,6 +1,5 @@
 "use client"
-import { put } from "@vercel/blob/client"
-import { authorizeUpload } from "@/actions/blob"
+import { upload } from "../upload"
 import { addWork, updateWork } from "@/actions/work"
 import { ACCEPTED_FILE_TYPES, MAX_PROJECT_FILES } from "@/lib/constants"
 import { UploadSchema, WorkSchema } from "@/lib/validators/work"
@@ -10,12 +9,6 @@ import { toast } from "sonner"
 import { useState, useEffect, useRef } from "react"
 import type { Work } from "@prisma/client"
 import Image from "next/image"
-
-async function upload(file: File) {
-  const { pathname, token } = await authorizeUpload(file.type, file.size)
-  const blob = await put(pathname, file, { access: "public", token, contentType: file.type })
-  return blob.url
-}
 
 type Preview = { src: string; file?: File }
 

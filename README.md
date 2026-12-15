@@ -26,6 +26,12 @@ Open `/admin` and enter the owner address in `CONTACT_EMAIL` or an address liste
 
 All admins can add, edit, hide or delete projects in `/work` and remove reviews on project pages. Hiding a project removes its listing and public page. Bundled photos and Vercel Blob files have public URLs. Hiding a listing does not revoke those URLs. Homepage and service images are selected separately in the source. Deleting a project also deletes its reviews and files uploaded through the app under `uploads/`. Bundled images and reusable sample drawings remain available.
 
+## Photo gallery
+
+The gallery at `/gallery` shows photos from public Work projects, newest project first, in each project's saved order. Videos are skipped. Select a photo to open the full-screen viewer, then swipe or use the arrow keys to browse.
+
+After signing in, open **Gallery**. Choose **Add photos** to upload images to a published project and its gallery. Choose **Edit gallery** to remove photos from the grid or add them back. These changes leave the original project photos intact. Editing requires the `20261215000000_gallery_exclusions` migration.
+
 ## Project reviews
 
 1. Open **Work** and select a published project. Share that page’s URL with the customer. Each published database project has its own **Add Review +** button.
@@ -39,7 +45,7 @@ To customize the shared form, edit `components/work/forms/ReviewForm.tsx`. The p
 1. Back up the target database and inspect `prisma/migrations`. The portfolio migration keeps prior projects and reviews, marks existing entries private and creates the admin and rate-limit tables. No real projects or example data are inserted. Check any existing migrations on the target before running `npm run db:deploy`. Review old entries before publishing them again.
 2. Configure `CONTACT_EMAIL`, `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL`. Set `ADMIN_EMAILS` to a comma-separated list of additional admin addresses if needed. Check delivery with an authorized test. Remove obsolete public password and EmailJS settings from deployment secrets.
 3. Connect the project's public Vercel Blob store to the project. Keep `BLOB_READ_WRITE_TOKEN` server-only. The approved hostname lives in `lib/data/blob.json`. The admin form uploads up to 15 files of 10 MB each with short-lived client tokens. The server verifies each upload before saving its URL in Neon. No AWS credentials are required. Existing S3 references are preserved in the database and excluded from rendering.
-4. Replace the three example public settings before building. The site uses these values for canonical links, business data and social previews. Indexing and the sitemap stay disabled while preview values are present. Check the production host, phone, email, service area and media before enabling indexing.
+4. Follow the [local search launch checklist](SEO.md). The canonical domain is `https://csbgeneralconstruction.com`. Vercel production builds enable indexing when the custom domain matches. For other hosts set `SITE_URL` in production before building. Verify the WhatsApp number and public email separately from the private inquiry inbox.
 5. Run the checks below, deploy behind HTTPS and verify `/robots.txt`, `/sitemap.xml`, the estimate form and `/admin`. Run `npm start` to serve the production build locally.
 
 ## Verification

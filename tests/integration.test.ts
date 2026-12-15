@@ -8,7 +8,15 @@ import { requestCode, verifyCode, signOut } from "@/actions/admin"
 import { adminEmail } from "@/lib/admin-email"
 import { adminEmails } from "@/lib/mail"
 import { addReview, deleteReview, removeComment } from "@/actions/review"
-import { addWork, updateWork, removeWork, setPublished } from "@/actions/work"
+import {
+  addWork,
+  updateWork,
+  removeWork,
+  setPublished,
+  addGalleryPhotos,
+  setGalleryVisibility
+} from "@/actions/work"
+import { gallery } from "@/lib/gallery"
 import { authorizeUpload } from "@/actions/blob"
 import { sendContactEmail } from "@/actions/contact"
 import { isAdmin, challengeCookie, sessionCookie } from "@/lib/auth"
@@ -45,6 +53,8 @@ it("rejects every privileged action without a session", async () => {
     () => updateWork({}),
     () => removeWork(1),
     () => setPublished(1, true),
+    () => addGalleryPhotos(1, []),
+    () => setGalleryVisibility(1, "/projects/test.webp", false),
     () => removeComment(1),
     () => deleteReview(1),
     () => authorizeUpload("image/jpeg", 150)
@@ -194,6 +204,37 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
     send.mockResolvedValueOnce({ error: { message: "failed" } })
     expect((await sendContactEmail(details)).success).toBe(false)
   })
+  it("keeps gallery visibility separate from project media and follows publication order", async () => {
+    expect(await verifyCode(await issue())).toBe(true)
+    const first = "/projects/sage-kitchen-1.webp"
+    const second = "/projects/sage-kitchen-2.webp"
+    const video = "https://" + hostname + "/uploads/" + crypto.randomUUID() + ".mp4"
+    const older = await prisma.work.create({ data: { title: "Older", published: true, files: [first] } })
+    const files = [second, video, first]
+    const { id } = await prisma.work.create({ data: { title: "Newer", published: true, files } })
+    const sources = async () =>
+      (await gallery()).photos.filter(p => p.workId === id || p.workId === older.id).map(p => p.src)
+    try {
+      expect(await sources()).toEqual([second, first, first])
+      await expect(setGalleryVisibility(older.id, second, false)).rejects.toThrow()
+      await expect(setGalleryVisibility(id, video, false)).rejects.toThrow()
+      await expect(addGalleryPhotos(id, [video])).rejects.toThrow()
+      await setGalleryVisibility(id, first, false)
+      expect(await sources()).toEqual([second, first])
+      expect((await gallery(true)).photos).toContainEqual(
+        expect.objectContaining({ workId: id, src: first, excluded: true })
+      )
+      expect((await prisma.work.findUniqueOrThrow({ where: { id } })).files).toEqual(files)
+      await setGalleryVisibility(id, first, true)
+      expect(await sources()).toEqual([second, first, first])
+      await setPublished(id, false)
+      expect(await sources()).toEqual([first])
+      await expect(setGalleryVisibility(id, second, false)).rejects.toThrow()
+      await expect(addGalleryPhotos(id, [second])).rejects.toThrow()
+    } finally {
+      await prisma.work.deleteMany({ where: { id: { in: [id, older.id] } } })
+    }
+  })
   it("replaces project media while preserving hidden files and reusable samples", async () => {
     expect(await verifyCode(await issue())).toBe(true)
     const base = "https://" + hostname + "/"
@@ -295,23 +336,50 @@ it("keeps preview details out of search and includes only published URLs on laun
   const { default: sitemap } = await import("@/app/sitemap")
   const { default: robots } = await import("@/app/robots")
   const site = await import("@/lib/site")
-  if (!site.ready) {
+  if (!site.indexable) {
     expect(await sitemap()).toEqual([])
     expect(robots().rules).toMatchObject({ disallow: "/" })
   }
   vi.resetModules()
-  vi.stubEnv("PUBLIC_PHONE", "703-555-0123")
+  vi.stubEnv("VERCEL_ENV", "production")
+  vi.stubEnv("DATABASE_URL", undefined)
+  vi.stubEnv("PUBLIC_PHONE", "+1 (571) 458-8685")
   vi.stubEnv("PUBLIC_EMAIL", "site@example.org")
   vi.stubEnv("SITE_URL", "https://www.example.org")
   const { default: liveRobots } = await import("@/app/robots")
   expect(liveRobots().sitemap).toBe("https://www.example.org/sitemap.xml")
   vi.doMock("@/lib/portfolio", () => ({
-    portfolio: async () => [{ id: 1, slug: "sage-kitchen" }],
+    portfolio: async () => [
+      { id: 1, slug: "sage-kitchen", files: ["/projects/sage-kitchen-1.webp", "/uploads/video.mp4"] },
+      { id: 2, slug: "sample-kitchen", files: [] },
+      { id: 3, slug: "illustration", files: ["/samples/v1/kitchen-1.webp"] }
+    ],
     workPath: (p: { slug: string }) => "/work/" + p.slug
   }))
   const { default: liveMap } = await import("@/app/sitemap")
-  const urls = (await liveMap()).map(s => s.url)
+  const entries = await liveMap()
+  const urls = entries.map(s => s.url)
+  expect(entries.find(s => s.url.endsWith("/work/sage-kitchen"))?.images).toEqual([
+    "https://www.example.org/projects/sage-kitchen-1.webp"
+  ])
+  for (const slug of ["kitchen-remodeling", "bathroom-remodeling", "interior-remodeling", "handyman"]) {
+    expect(urls).toContain("https://www.example.org/services/" + slug)
+  }
+  expect(new Set(urls).size).toBe(urls.length)
+  expect(urls).toContain("https://www.example.org/gallery")
   expect(urls).toContain("https://www.example.org/work/sage-kitchen")
+  expect(urls.filter(url => url.includes("/work/"))).toHaveLength(1)
   expect(urls.some(url => url.includes("admin"))).toBe(false)
+  vi.resetModules()
+  vi.stubEnv("VERCEL_ENV", "preview")
+  expect((await import("@/lib/site")).indexable).toBe(false)
+  vi.resetModules()
+  vi.stubEnv("VERCEL_ENV", "production")
+  vi.stubEnv("SITE_URL", "")
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "csbgeneralconstruction.com")
+  const production = await import("@/lib/site")
+  expect(production.indexable).toBe(true)
+  expect(production.business.whatsapp).toBe("https://wa.me/15714588685")
+  vi.doUnmock("@/lib/portfolio")
   vi.unstubAllEnvs()
 })
