@@ -73,7 +73,7 @@ export default function ReviewList({
   const [initialRating, setInitialRating] = useState<number | null>(null)
   const setOpen = (open: boolean) => setInitialRating(open ? 0 : null)
   return (
-    <section className="mt-2">
+    <section className="mt-5">
       <h2 className="sr-only">Reviews</h2>
       <Rating
         ratingAvg={ratingAvg}
@@ -82,7 +82,7 @@ export default function ReviewList({
       />
       {canReview && (
         <Modal open={initialRating !== null} onOpenChange={setOpen}>
-          <Modal.Trigger className="cta mt-6 px-3 text-sm">Add Review +</Modal.Trigger>
+          <Modal.Trigger className="cta mt-3 px-3 text-sm">Add Review +</Modal.Trigger>
           <Modal.Content title="Review this project">
             <ReviewForm workId={workId} setFormOpen={setOpen} initialRating={initialRating ?? 0} />
           </Modal.Content>

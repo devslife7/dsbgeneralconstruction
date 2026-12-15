@@ -39,7 +39,7 @@ export default async function Detail({ params }: Props) {
         {!work.published && <p className="mb-3 text-gray-500">Private project</p>}
         <h1 className="text-xl font-semibold">{work.title}</h1>
         {admin && work.id > 0 && <WorkOptions work={work} />}
-        <p className="mt-1 text-gray-500">{work.description}</p>
+        {work.description && <p className="mt-3 text-gray-500">{work.description}</p>}
         <ReviewList
           reviews={work.Reviews}
           admin={admin}

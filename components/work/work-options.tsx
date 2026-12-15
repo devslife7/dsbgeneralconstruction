@@ -25,7 +25,7 @@ export default function WorkOptions({ work }: { work: Work }) {
     }
   }
   return (
-    <div className="flex flex-wrap gap-5 py-3 underline">
+    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 underline">
       <Modal open={open} onOpenChange={setOpen}>
         <Modal.Trigger>Edit</Modal.Trigger>
         <Modal.Content title="Edit project">
