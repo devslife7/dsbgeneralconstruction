@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
-import { business, ready } from "@/lib/site"
+import { business, indexable } from "@/lib/site"
 export default function robots(): MetadataRoute.Robots {
-  return ready
-    ? { rules: { userAgent: "*", allow: "/", disallow: "/admin" }, sitemap: business.url + "/sitemap.xml" }
+  return indexable
+    ? { rules: { userAgent: "*", allow: "/" }, sitemap: business.url + "/sitemap.xml" }
     : { rules: { userAgent: "*", disallow: "/" } }
 }

@@ -1,16 +1,16 @@
+import WhatsAppLink from "@/components/WhatsAppLink"
 import Link from "next/link"
-import { ArrowRight, ArrowUp, LockKeyhole, Mail, MapPin, Phone } from "lucide-react"
+import { ArrowUp, LockKeyhole, Mail, MapPin, Phone } from "lucide-react"
 import Icon from "@/components/ui/site-icon"
 import { navigationLinks } from "@/lib/data/navigationLinks"
 import { servicesData } from "@/lib/data/services"
-import { business, ready } from "@/lib/site"
+import { business, townList } from "@/lib/site"
 import BrandLink from "./BrandLink"
 
 const heading = "mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-primary"
 const link = "inline-flex min-h-10 items-center gap-2 transition-colors hover:text-primary"
 
 export default function Footer() {
-  const instagram = process.env.INSTAGRAM_HANDLE?.trim().replace(/^@/, "")
   return (
     <footer className="bg-custom-black text-[0.9375rem] text-neutral-300 [&_a:focus-visible]:outline-primary">
       <div className="my-container">
@@ -21,31 +21,23 @@ export default function Footer() {
                 <BrandLink />
               </div>
               <p className="mt-4 max-w-[32ch] leading-relaxed">
-                Home remodeling and construction across {business.region}.
+                Home remodeling and handyman services across {business.region}.
               </p>
             </div>
-            <Link
-              href="/contact#estimate"
-              className="mt-6 inline-flex min-h-12 items-center gap-5 rounded-md bg-primary px-5 font-semibold text-neutral-950 transition-colors hover:bg-primary-400 sm:max-lg:mt-0"
-            >
-              Request a free estimate
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            {ready && (
-              <address className="mt-4 flex flex-col items-start not-italic lg:max-w-72">
-                <a className={link} href={`tel:${business.phone.replace(/[^+\d]/g, "")}`}>
-                  <Phone size={16} aria-hidden="true" />
-                  {business.phone}
-                </a>
-                <a
-                  className={`${link} max-w-full [overflow-wrap:anywhere]`}
-                  href={`mailto:${business.email}`}
-                >
-                  <Mail size={16} className="shrink-0" aria-hidden="true" />
-                  {business.email}
-                </a>
-              </address>
-            )}
+            <WhatsAppLink className="mt-6 sm:max-lg:mt-0" />
+            <address className="mt-4 flex flex-col items-start not-italic lg:max-w-72">
+              <a className={link} href={`tel:${business.telephone}`}>
+                <Phone size={16} aria-hidden="true" />
+                {business.phone}
+              </a>
+              <a className={`${link} max-w-full [overflow-wrap:anywhere]`} href={`mailto:${business.email}`}>
+                <Mail size={16} className="shrink-0" aria-hidden="true" />
+                {business.email}
+              </a>
+              <Link className={link} href="/contact#estimate">
+                Request a free estimate
+              </Link>
+            </address>
           </div>
 
           <nav aria-labelledby="footer-explore" className="lg:pb-14">
@@ -68,9 +60,9 @@ export default function Footer() {
               Our services
             </h2>
             <ul className="grid grid-cols-2 gap-x-4">
-              {servicesData.map(({ id, title }) => (
+              {servicesData.map(({ id, title, href }) => (
                 <li key={id}>
-                  <Link className={link} href={`/services#${id}`}>
+                  <Link className={link} href={href}>
                     {title}
                   </Link>
                 </li>
@@ -81,9 +73,7 @@ export default function Footer() {
           <div className="flex flex-col sm:col-span-2 sm:flex-row sm:justify-between sm:gap-6 lg:col-span-1 lg:flex-col">
             <div className="sm:max-lg:pb-8">
               <h2 className={heading}>Service area</h2>
-              <p className="max-w-[30ch] pt-1 leading-7">
-                {new Intl.ListFormat("en-US").format(business.towns)}
-              </p>
+              <p className="max-w-[30ch] pt-1 leading-7">{townList}</p>
               <Link href="/contact#service-area" className={`${link} mt-2 font-medium text-white`}>
                 <MapPin className="text-primary" size={17} aria-hidden="true" />
                 View service map
@@ -102,13 +92,8 @@ export default function Footer() {
             <span className="inline-block">All rights reserved.</span>
           </p>
           <div className="flex flex-wrap items-center justify-between gap-x-6">
-            {instagram && (
-              <a
-                className={link}
-                href={`https://www.instagram.com/${encodeURIComponent(instagram)}/`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+            {business.instagram && (
+              <a className={link} href={business.instagram} target="_blank" rel="noopener noreferrer">
                 <Icon name="socials/instagram" className="text-lg" />
                 Instagram
               </a>

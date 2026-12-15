@@ -3,12 +3,12 @@ import BrandLink from "./BrandLink"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
+import { ShieldCheck } from "lucide-react"
 import { navigationLinks } from "@/lib/data/navigationLinks"
-import { buttonVariants } from "@/components/ui/button"
 import Icon from "@/components/ui/site-icon"
 import { cn } from "@/lib/utils"
 
-export default function Navbar({ phone }: { phone: string }) {
+export default function Navbar({ admin, children }: { admin: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
   return (
@@ -22,17 +22,28 @@ export default function Navbar({ phone }: { phone: string }) {
       >
         <nav
           aria-label="Main"
-          className="my-container grid h-32 grid-cols-[1fr_auto] content-center items-center gap-y-2 lg:flex"
+          className="my-container relative grid h-32 grid-cols-[1fr_auto] content-center items-center gap-y-2 lg:flex"
         >
           <div className="lg:flex-1">
             <BrandLink onClick={() => setOpen(false)} />
+            {admin && (
+              <Link
+                href="/admin"
+                aria-label="Signed in as admin"
+                onClick={() => setOpen(false)}
+                className="absolute bottom-5 right-4 inline-flex w-fit items-center gap-1 rounded-full bg-primary-100 px-2.5 py-1.5 text-xs font-semibold text-primary-900 hover:bg-primary-200 lg:static lg:ml-[38px] lg:mt-1.5 lg:flex"
+              >
+                <ShieldCheck size={16} aria-hidden="true" />
+                Admin
+              </Link>
+            )}
           </div>
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="navigation"
-            className="row-span-2 p-2.5 text-3xl opacity-80 lg:hidden"
+            className={cn("p-2.5 text-3xl opacity-80 lg:hidden", !admin && "row-span-2")}
             onClick={() => setOpen(!open)}
           >
             <Icon name={open ? "close" : "menu"} />
@@ -62,13 +73,7 @@ export default function Navbar({ phone }: { phone: string }) {
               )
             })}
           </div>
-          <a
-            href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-            className={cn(buttonVariants(), "justify-self-start font-light lg:ml-7 lg:text-lg")}
-          >
-            <span className="sr-only">Call </span>
-            {phone}
-          </a>
+          {children}
         </nav>
       </header>
     </>

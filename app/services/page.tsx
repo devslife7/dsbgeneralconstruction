@@ -1,73 +1,86 @@
+import WhatsAppLink from "@/components/WhatsAppLink"
 import Image from "next/image"
 import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
+import { StructuredData, breadcrumbs } from "@/components/StructuredData"
 import { servicesData } from "@/lib/data/services"
+import { absoluteUrl, businessId, pageMeta, townList } from "@/lib/site"
 
-import { business, pageMeta } from "@/lib/site"
 export const metadata = pageMeta(
   "/services",
-  "Remodeling & Construction Services",
-  `Plan a kitchen or bathroom remodel, flooring, carpentry, fencing or concrete project with ${business.name} in Northern Virginia.`
+  "Remodeling & Handyman Services in Northern Virginia",
+  "Compare home remodeling, handyman repairs and outdoor construction services in Northern Virginia. Explore flooring, painting, carpentry, fencing and more.",
+  "/images/kitchen-service-mobile.webp",
+  "Kitchen with white cabinets and a wood island"
 )
 
 export default function ServicesPage() {
-  const renderServices = () => (
-    <div className="grid xl:container max-sm:space-y-4 sm:grid-cols-2 sm:gap-4 lg:mx-auto lg:grid-cols-3 xl:px-8">
-      {servicesData.map((service, idx) => {
-        return (
-          <div
-            key={service.id}
-            id={service.id}
-            className="relative scroll-mt-4 text-center target:outline target:outline-2 target:-outline-offset-2 target:outline-primary sm:max-w-sm sm:pb-20"
-          >
-            <Link
-              href="/work"
-              aria-label={`${service.title} — View our work`}
-              className="relative mx-auto block h-[12rem] max-w-xl sm:h-[18rem] sm:max-w-sm"
-            >
-              <Image
-                src={service.src}
-                alt={service.title}
-                fill
-                sizes="(min-width:1024px) 384px, (min-width:640px) 50vw, 100vw"
-                className="object-cover"
-                preload={idx < 3}
-                placeholder="blur"
-              />
-              <span className="my-container absolute inset-0 flex items-center justify-center bg-black/30 text-3xl font-medium text-white sm:hidden">
-                {service.title}
-              </span>
-            </Link>
-            <div className="my-container hidden sm:block">
-              <h2 className="mb-6 mt-10 text-2xl font-medium opacity-80">{service.title}</h2>
-              <p className="font-light  opacity-60">{service.Description}</p>
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  )
-
   return (
-    <div className="mt-5 space-y-10 lg:pt-0">
-      <div className="my-container">
-        <h1 className="mb-2 text-center text-3xl font-semibold opacity-80 lg:text-4xl">Our Services</h1>
-        <p className="text-center font-light opacity-60">Let us help you make your dreams a reality.</p>
+    <div className="mt-5 space-y-10">
+      <StructuredData
+        nodes={[
+          breadcrumbs(["Services", "/services"]),
+          {
+            "@type": "OfferCatalog",
+            name: "Remodeling, construction and handyman services",
+            itemListElement: servicesData.map(service => ({
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: service.title,
+                description: service.summary,
+                provider: { "@id": businessId },
+                url: absoluteUrl(service.href)
+              }
+            }))
+          }
+        ]}
+      />
+      <div className="my-container text-center">
+        <h1 className="heading mb-3">Remodeling &amp; Handyman Services</h1>
+        <p className="mx-auto max-w-2xl text-gray-600">
+          From a single repair to a whole-home renovation, we serve homeowners across Northern Virginia,
+          including {townList}.
+        </p>
       </div>
-
-      {renderServices()}
-
-      <div className="bg-black py-20 text-center text-white lg:mt-20">
-        <h2 className="text-2xl font-semibold">
-          Create your dream home. <br /> Tell us about your project <br /> today.
-        </h2>
-
-        <div className="my-container text-center">
-          <Link href="/contact" className={cn(buttonVariants(), "mt-10 font-light lg:text-lg")}>
-            Get A Free Estimate
-          </Link>
-        </div>
+      <div id="remodeling" className="wrap grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {servicesData.map((service, idx) => {
+          const hasPage = !service.href.includes("#")
+          return (
+            <section
+              key={service.id}
+              id={service.id}
+              className="relative scroll-mt-4 text-center target:outline target:outline-2 target:outline-offset-4 target:outline-primary"
+            >
+              <div className="relative aspect-[4/3]">
+                <Image
+                  src={service.src}
+                  alt={service.alt}
+                  fill
+                  sizes="(min-width:1400px) 432px, (min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+                  className="object-cover"
+                  preload={idx === 0}
+                />
+              </div>
+              <h2 className="mb-3 mt-5 text-2xl font-medium text-gray-800">
+                {hasPage ? (
+                  <Link
+                    href={service.href}
+                    className="underline decoration-primary underline-offset-4 after:absolute after:inset-0 hover:text-primary-700"
+                  >
+                    {service.title}
+                  </Link>
+                ) : (
+                  service.title
+                )}
+              </h2>
+              <p className="px-2 leading-relaxed text-gray-600">{service.summary}</p>
+            </section>
+          )
+        })}
+      </div>
+      <div className="bg-black px-4 py-16 text-center text-white">
+        <h2 className="mb-6 text-2xl font-semibold">What would you like to change at home?</h2>
+        <WhatsAppLink />
       </div>
     </div>
   )

@@ -1,15 +1,17 @@
 import SimplifiedContactSection from "@/components/home/SimplifiedContactSection"
 
+import { StructuredData, breadcrumbs } from "@/components/StructuredData"
 import { business, pageMeta } from "@/lib/site"
 export const metadata = pageMeta(
   "/contact",
-  "Request a Free Estimate",
-  `Contact ${business.name} for a home improvement estimate in Fairfax, Alexandria, Arlington, Springfield or Annandale.`
+  "Free Remodeling & Repair Estimates",
+  `Chat with CSB on WhatsApp at ${business.phone} for a free remodeling or handyman estimate in Northern Virginia. You can also call or email.`
 )
 
 export default function Contact() {
   return (
     <>
+      <StructuredData nodes={[breadcrumbs(["Contact", "/contact"])]} />
       <SimplifiedContactSection page className="pt-5" />
       <iframe
         id="service-area"

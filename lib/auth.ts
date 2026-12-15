@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { cookies } from "next/headers"
 import { createHash, randomBytes } from "node:crypto"
 import { prisma } from "./db"
@@ -22,7 +23,7 @@ export async function writeCookie(name: string, value: string, maxAge: number) {
   })
 }
 
-export async function isAdmin() {
+export const isAdmin = cache(async () => {
   const emails = adminEmails()
   const value = (await cookies()).get(sessionCookie)?.value
   if (!emails.length || !value) return false
@@ -31,7 +32,7 @@ export async function isAdmin() {
     select: { email: true }
   })
   return !!session
-}
+})
 
 export async function requireAdmin() {
   if (!(await isAdmin())) throw Error("Sign in required")

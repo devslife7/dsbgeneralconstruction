@@ -1,99 +1,89 @@
-import kitchenMobile from "@/public/images/kitchen-service-mobile.webp"
-import concrete from "@/public/images/services/concrete.jpg"
-import fences from "@/public/images/services/fences.jpg"
-import flooring from "@/public/images/services/flooring.jpg"
-import electrical from "@/public/images/services/electrical.jpg"
-import carpentry from "@/public/images/services/carpentry.jpg"
-import hauling from "@/public/images/services/hauling.jpg"
-import landClearing from "@/public/images/services/land-clearing.jpg"
-import painting from "@/public/images/services/painting.jpg"
-import movers from "@/public/images/services/movers.jpg"
-import landscaping from "@/public/images/services/landscaping.jpg"
-import plumbing from "@/public/images/services/plumbing.jpg"
+import { servicePages, servicePath } from "./service-pages"
+
+const otherServices = [
+  [
+    "concrete",
+    "Concrete",
+    "We handle residential and commercial concrete work. Tell us the size of the area and whether you need existing concrete removed.",
+    "Workers leveling freshly poured concrete"
+  ],
+  [
+    "fences",
+    "Fences",
+    "Compare wood, vinyl and chain-link fencing for privacy or a yard boundary. Include the fence length and number of gates in your request.",
+    "White privacy fence around a backyard"
+  ],
+  [
+    "flooring",
+    "Flooring",
+    "We install and repair hardwood, laminate, tile and carpet. Let us know which rooms need work and where new flooring will meet an existing floor.",
+    "Installer fastening a wood floorboard"
+  ],
+  [
+    "electrical",
+    "Electrical",
+    "Ask about lighting installation, circuit repairs and panel work for your home renovation.",
+    "Electrical boxes along an unfinished wall"
+  ],
+  [
+    "carpentry",
+    "Carpentry",
+    "We build custom cabinets, shelving and furniture, and handle framing and finish carpentry for larger renovations.",
+    "Carpenter working on a timber frame"
+  ],
+  [
+    "hauling",
+    "Hauling",
+    "Need materials or unwanted items hauled away? Describe the load and where we can access it for pickup.",
+    "Box truck ready for a pickup"
+  ],
+  [
+    "land-clearing",
+    "Land Clearing",
+    "We clear overgrown areas for outdoor projects. Tell us which parts of the property you want cleared and which plantings should stay.",
+    "Worker clearing soil with a hoe"
+  ],
+  [
+    "painting",
+    "Painting",
+    "We paint interior rooms and exterior surfaces. Include the walls, ceilings and trim you want painted and any areas that need a specialty finish.",
+    "Paintbrush and stepladder beside a wall"
+  ],
+  [
+    "moving",
+    "Moving",
+    "We help move furniture, boxes and fragile belongings. Mention stairs, narrow doorways and any large pieces when you request an estimate.",
+    "Two movers carrying boxes"
+  ],
+  [
+    "landscaping",
+    "Landscaping",
+    "Ask about lawn and landscape work for your yard. Describe the areas you use most and what you would like to change.",
+    "Grass being trimmed along a lawn"
+  ],
+  [
+    "plumbing",
+    "Plumbing",
+    "We handle plumbing repairs and fixture installations. Tell us which fixture needs attention or where you want a new one installed.",
+    "Plumber fitting a drainpipe beneath a sink"
+  ]
+]
 
 export const servicesData = [
-    {
-        id: "remodeling",
-        title: "Remodeling",
-        Description:
-            "Our goal is to enhance the aesthetics, functionality, and value of your space, delivering results that match your unique vision and needs.",
-        src: kitchenMobile,
-    },
-    {
-        id: "concrete",
-        title: "Concrete",
-        Description:
-            "Let us help you with your concrete needs, whether it's a residential or commercial project, and we'll ensure your satisfaction with our professional services.",
-        src: concrete,
-    },
-    {
-        id: "fences",
-        title: "Fences",
-        Description:
-            "Whether you're looking for a wooden, vinyl, or chain-link iron fence, we have the skills and materials to bring your vision to life. ",
-        src: fences,
-    },
-    {
-        id: "flooring",
-        title: "Flooring",
-        Description:
-            "Our team of experts excels in the installation, repair, and maintenance of various flooring types, including hardwood, laminate, tile, carpet, and more.",
-        src: flooring,
-    },
-    {
-        id: "electrical",
-        title: "Electrical",
-        Description:
-            "Whether it's fixing faulty circuits, installing lighting fixtures, or setting up electrical panels we have the expertise to ensure your electrical systems run smoothly and safely. ",
-        src: electrical,
-    },
-    {
-        id: "carpentry",
-        title: "Carpentry",
-        Description:
-            "With a team of skilled carpenters, we offer a wide range of carpentry solutions, including custom woodworking, cabinetry, furniture construction, and structural framing.",
-        src: carpentry,
-    },
-    {
-        id: "hauling",
-        title: "Hauling",
-        Description:
-            "We proudly offer hauling services to help you with your transportation and disposal needs. ",
-        src: hauling,
-    },
-    {
-        id: "land-clearing",
-        title: "Land Clearing",
-        Description:
-            "Do you need to reclaim overgrown or unused land? We have the expertise and equipment to efficiently clear the area.",
-        src: landClearing,
-    },
-    {
-        id: "painting",
-        title: "Painting",
-        Description:
-            "We handle everything from interior and exterior painting to specialty finishes and coatings. ",
-        src: painting,
-    },
-    {
-        id: "moving",
-        title: "Moving",
-        Description:
-            "Our experienced movers are trained to handle fragile items, heavy furniture, and valuable possessions with precision and attention to detail.",
-        src: movers,
-    },
-    {
-        id: "landscaping",
-        title: "Landscaping",
-        Description:
-            "Trust us to turn your outdoor space into a picturesque oasis that complements your lifestyle and adds value to your property.",
-        src: landscaping,
-    },
-    {
-        id: "plumbing",
-        title: "Plumbing",
-        Description:
-            "Whether it's a minor repair or a major installation, you can trust us to handle your plumbing needs with professionalism and expertise.",
-        src: plumbing,
-    },
+  ...servicePages.map(service => ({
+    id: service.slug,
+    title: service.title,
+    summary: service.summary,
+    src: service.image,
+    alt: service.alt,
+    href: servicePath(service)
+  })),
+  ...otherServices.map(([id, title, summary, alt]) => ({
+    id,
+    title,
+    summary,
+    alt,
+    src: `/images/services/${id === "moving" ? "movers" : id}.jpg`,
+    href: "/services#" + id
+  }))
 ]

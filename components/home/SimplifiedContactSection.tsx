@@ -1,5 +1,6 @@
+import WhatsAppLink from "@/components/WhatsAppLink"
 import { Mail, MapPin, Phone } from "lucide-react"
-import { business, ready } from "@/lib/site"
+import { business, townList } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import ContactForm from "./ContactForm"
 
@@ -22,20 +23,24 @@ export default function SimplifiedContactSection({
     >
       <div className="min-w-0">
         <Title className="text-2xl font-semibold sm:text-3xl xl:text-4xl">
-          Let’s Discuss <br /> Your Next Project
-        </Title>
-        <p className="mt-4 text-base lg:text-lg">Call or text us for a free in-home consultation.</p>
-        <p className="my-4 flex items-center gap-3 text-[min(8.5vw,2.25rem)] font-bold leading-tight tracking-tight text-primary sm:gap-4 xl:text-[2.75rem]">
-          <Phone aria-hidden="true" className="size-[0.8em] shrink-0" strokeWidth={1.75} />
-          {ready ? (
-            <a className="hover:underline" href={"tel:" + business.phone.replace(/[^+\d]/g, "")}>
-              {business.phone}
-            </a>
+          {page ? (
+            "Free Remodeling & Repair Estimates"
           ) : (
-            business.phone
+            <>
+              Let’s Discuss <br /> Your Next Project
+            </>
           )}
+        </Title>
+        <p className="mt-4 text-base lg:text-lg">
+          WhatsApp is the best way to reach us for a free in-home consultation. Send your town, a short
+          description and any photos of the space.
         </p>
+        <WhatsAppLink className="my-5" />
         <div className="grid grid-cols-[auto_1fr] items-start gap-3 sm:gap-x-4">
+          <Phone aria-hidden="true" className="size-6 text-primary lg:size-7" />
+          <a className="self-center hover:underline lg:text-lg" href={"tel:" + business.telephone}>
+            {business.phone}
+          </a>
           <Mail aria-hidden="true" className="size-6 text-primary lg:size-7" strokeWidth={1.75} />
           <p className="self-center [overflow-wrap:anywhere] max-[359px]:text-sm lg:text-lg">
             {!business.email.endsWith(".example") ? (
@@ -49,14 +54,16 @@ export default function SimplifiedContactSection({
           <MapPin aria-hidden="true" className="size-6 text-primary lg:size-7" strokeWidth={1.75} />
           <div>
             <Subheading className="font-semibold lg:text-lg">Service Areas</Subheading>
-            <p className="max-w-sm text-base lg:text-lg">{[business.region, ...business.towns].join(", ")}</p>
+            <p className="max-w-sm text-base lg:text-lg">
+              {business.region}, including {townList}
+            </p>
           </div>
         </div>
       </div>
 
       <div id={page ? "estimate" : undefined} className="min-w-0 scroll-mt-5">
         <Subheading className="mb-3 text-xl font-semibold sm:text-2xl xl:text-3xl">
-          Send us a message
+          Request an estimate by email
         </Subheading>
         <ContactForm />
       </div>

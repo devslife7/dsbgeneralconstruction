@@ -12,14 +12,22 @@ export default function AboutSection() {
           Home Remodeling in Northern Virginia
         </h2>
         <p className="text-lg font-light opacity-70">
-          We help Northern Virginia homeowners update kitchens, renovate bathrooms and make better use of
-          their space. Our projects range from built-in shelves and new flooring to whole-home remodels.
+          CSB General Construction remodels kitchens, bathrooms and living spaces. For smaller jobs, our{" "}
+          <Link className="underline underline-offset-4" href="/services/handyman">
+            handyman services
+          </Link>{" "}
+          cover tasks like fitting a shelf, replacing trim or repairing a section of flooring.
         </p>
         <Link href="/about" className={cn(buttonVariants(), "mt-10 font-light lg:text-lg")}>
           More About Us
         </Link>
       </div>
-      <Image src={KitchenBg} height={900} alt="kitchen" className="mx-auto mt-10 lg:mx-0 lg:mt-0" />
+      <Image
+        src={KitchenBg}
+        sizes="(min-width:1024px) 50vw, 100vw"
+        alt="Kitchen island with pendant lights, white cabinets and wood flooring"
+        className="mx-auto mt-10 lg:mx-0 lg:mt-0"
+      />
     </div>
   )
 }
