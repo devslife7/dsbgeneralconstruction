@@ -20,16 +20,24 @@ Run `npm run dev:samples -- --port 3001` and open [the test portfolio](http://12
 
 The sample setup has already run. On an empty test environment, run `npm run samples:init` to create the preview tables and `npm run samples:seed` to create four sample rows with two synthetic illustrations each. The seed checks for existing sample files, preserves existing rows, and never imports project photos, historical rows or reviews. The drawings are public under `samples/v1/`. Reseeding restores missing sample rows.
 
-## Owner access
+## Admin access
 
-Open `/admin` and enter the address in `CONTACT_EMAIL`. Only that mailbox can receive codes. Use a private mailbox with a single owner. The six-digit code expires in ten minutes and works in the requesting browser. Five incorrect guesses invalidate the challenge. Wait a minute between requests. The session expires 14 days after sign-in. **Sign out** ends it immediately, and a new sign-in replaces the previous session.
+Open `/admin` and enter the owner address in `CONTACT_EMAIL` or an address listed in `ADMIN_EMAILS`. Only the owner receives project inquiries. Each admin receives their own six-digit code that expires in ten minutes and works in the requesting browser. Five incorrect guesses invalidate the challenge. Wait a minute between requests. The session expires 14 days after sign-in. **Sign out** ends it immediately, and a new sign-in replaces the previous session for that address.
 
-The owner can add, edit, hide or delete projects in `/work` and remove reviews on project pages. Hiding a project removes its listing and public page. Bundled photos and Vercel Blob files have public URLs. Hiding a listing does not revoke those URLs. Homepage and service images are selected separately in the source. Deleting a project also deletes its reviews and files uploaded through the app under `uploads/`. Bundled images and reusable sample drawings remain available.
+All admins can add, edit, hide or delete projects in `/work` and remove reviews on project pages. Hiding a project removes its listing and public page. Bundled photos and Vercel Blob files have public URLs. Hiding a listing does not revoke those URLs. Homepage and service images are selected separately in the source. Deleting a project also deletes its reviews and files uploaded through the app under `uploads/`. Bundled images and reusable sample drawings remain available.
+
+## Project reviews
+
+1. Open **Work** and select a published project. Share that page’s URL with the customer. Each published database project has its own **Add Review +** button.
+2. Select **Add Review +**, choose 1–5 stars, enter a public name (2–80 characters) and a comment (3–1,500 characters), then select **Post review**. Visitors can post without signing in. Reviews appear immediately and may also appear on the homepage.
+3. To moderate, sign in at `/admin` and open the project in the same browser. Under the review, choose **Remove comment** to keep the name and rating, or **Delete review** to remove the entire entry and recalculate the average. Both actions are permanent after confirmation.
+
+To customize the shared form, edit `components/work/forms/ReviewForm.tsx`. The project page passes the project ID through `components/work/review-list.tsx`. Keep field constraints in sync with `lib/validators/review.ts`. The `addReview` action in `actions/review.ts` validates the submission, checks that the project is published, saves the review and updates the rating.
 
 ## Deployment checklist
 
 1. Back up the target database and inspect `prisma/migrations`. The portfolio migration keeps prior projects and reviews, marks existing entries private and creates the admin and rate-limit tables. No real projects or example data are inserted. Check any existing migrations on the target before running `npm run db:deploy`. Review old entries before publishing them again.
-2. Configure `CONTACT_EMAIL`, `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL`. Check delivery to the owner with an authorized test. Remove obsolete public password and EmailJS settings from deployment secrets.
+2. Configure `CONTACT_EMAIL`, `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL`. Set `ADMIN_EMAILS` to a comma-separated list of additional admin addresses if needed. Check delivery with an authorized test. Remove obsolete public password and EmailJS settings from deployment secrets.
 3. Connect the project's public Vercel Blob store to the project. Keep `BLOB_READ_WRITE_TOKEN` server-only. The approved hostname lives in `lib/data/blob.json`. The admin form uploads up to 15 files of 10 MB each with short-lived client tokens. The server verifies each upload before saving its URL in Neon. No AWS credentials are required. Existing S3 references are preserved in the database and excluded from rendering.
 4. Replace the three example public settings before building. The site uses these values for canonical links, business data and social previews. Indexing and the sitemap stay disabled while preview values are present. Check the production host, phone, email, service area and media before enabling indexing.
 5. Run the checks below, deploy behind HTTPS and verify `/robots.txt`, `/sitemap.xml`, the estimate form and `/admin`. Run `npm start` to serve the production build locally.

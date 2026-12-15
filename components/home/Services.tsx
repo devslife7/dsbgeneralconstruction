@@ -11,32 +11,32 @@ import { cn } from "@/lib/utils"
 
 export default function Services() {
   return (
-    <div className="mb-10">
-      <h2 className="mb-12 mt-32 block text-center text-3xl font-semibold text-gray-800 lg:mb-12 lg:mt-24 lg:text-5xl">
+    <div className="mb-20 lg:mb-28">
+      <h2 className="mb-12 mt-14 text-center text-3xl font-semibold text-gray-800 lg:mt-16 lg:text-5xl">
         Our Services Include
       </h2>
       <div className="grid xl:container lg:grid-cols-3 lg:gap-6 xl:mx-auto xl:px-8">
-        <div className="relative h-[22rem] w-full lg:h-[45rem]">
+        <Link href="/services" className="relative h-[22rem] w-full lg:h-[45rem]">
           <Image src={kitchen} alt="" fill sizes="100vw" className="hidden object-cover lg:block" />
           <Image src={kitchenMobile} alt="" fill sizes="100vw" className="object-cover lg:hidden" />
           <div className="absolute inset-0 flex items-center justify-center bg-black/25 text-center text-3xl font-medium text-white">
             Kitchens
           </div>
-        </div>
-        <div className="relative h-[22rem] w-full lg:h-[45rem]">
+        </Link>
+        <Link href="/services" className="relative h-[22rem] w-full lg:h-[45rem]">
           <Image src={bathroom} alt="" fill sizes="100vw" className="hidden object-cover lg:block" />
           <Image src={bathroomMobile} alt="" fill sizes="100vw" className="object-cover lg:hidden" />
           <div className="absolute inset-0 flex items-center justify-center bg-black/25 text-center text-3xl font-medium text-white">
             Bathrooms
           </div>
-        </div>
-        <div className="relative h-[22rem] w-full lg:h-[45rem]">
+        </Link>
+        <Link href="/services" className="relative h-[22rem] w-full lg:h-[45rem]">
           <Image src={interior} alt="" fill sizes="100vw" className="hidden object-cover lg:block" />
           <Image src={interiorMobile} alt="" fill sizes="100vw" className="object-cover lg:hidden" />
           <div className="absolute inset-0 flex items-center justify-center bg-black/25 text-center text-3xl font-medium text-white">
             Interiors
           </div>
-        </div>
+        </Link>
       </div>
 
       <div className="my-container text-center">

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { navigationLinks } from "@/lib/data/navigationLinks"
+import { buttonVariants } from "@/components/ui/button"
 import Icon from "@/components/ui/site-icon"
 import { cn } from "@/lib/utils"
 
@@ -19,17 +20,19 @@ export default function Navbar({ phone }: { phone: string }) {
           if (e.key === "Escape") setOpen(false)
         }}
       >
-        <nav aria-label="Main" className="my-container flex h-32 items-center justify-between">
-          <div className="mt-6 lg:mt-0 lg:flex-1">
+        <nav
+          aria-label="Main"
+          className="my-container grid h-32 grid-cols-[1fr_auto] content-center items-center gap-y-2 lg:flex"
+        >
+          <div className="lg:flex-1">
             <BrandLink onClick={() => setOpen(false)} />
-            <p className="mt-2 text-sm font-extralight lg:hidden">{phone}</p>
           </div>
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="navigation"
-            className="p-2.5 text-3xl opacity-80 lg:hidden"
+            className="row-span-2 p-2.5 text-3xl opacity-80 lg:hidden"
             onClick={() => setOpen(!open)}
           >
             <Icon name={open ? "close" : "menu"} />
@@ -59,7 +62,13 @@ export default function Navbar({ phone }: { phone: string }) {
               )
             })}
           </div>
-          <p className="ml-7 hidden font-extralight lg:block">{phone}</p>
+          <a
+            href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+            className={cn(buttonVariants(), "justify-self-start font-light lg:ml-7 lg:text-lg")}
+          >
+            <span className="sr-only">Call </span>
+            {phone}
+          </a>
         </nav>
       </header>
     </>

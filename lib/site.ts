@@ -5,7 +5,7 @@ export const business = {
   region: "Northern Virginia",
   towns: ["Fairfax", "Alexandria", "Arlington", "Springfield", "Annandale"],
   phone: process.env.PUBLIC_PHONE || "(703) 555-0142",
-  email: process.env.PUBLIC_EMAIL || "hello@csbconstruction.example",
+  email: process.env.PUBLIC_EMAIL || "csbgeneralconstruction@gmail.com",
   url: new URL(process.env.SITE_URL || "https://csbconstruction.example").origin
 }
 export const ready = !!(

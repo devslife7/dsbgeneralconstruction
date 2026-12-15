@@ -13,6 +13,17 @@ async function refreshRating(tx: Prisma.TransactionClient, workId: number) {
   })
 }
 
+function refreshReviewPages() {
+  revalidatePath("/work", "layout")
+  revalidatePath("/")
+}
+
+export async function removeComment(id: number) {
+  await requireAdmin()
+  await prisma.review.update({ where: { id: idSchema.parse(id) }, data: { comment: "" } })
+  refreshReviewPages()
+}
+
 export async function deleteReview(id: number) {
   await requireAdmin()
   idSchema.parse(id)
@@ -22,7 +33,7 @@ export async function deleteReview(id: number) {
     await tx.review.delete({ where: { id } })
     await refreshRating(tx, workId)
   })
-  revalidatePath("/work", "layout")
+  refreshReviewPages()
 }
 
 export async function addReview(data: unknown) {
@@ -40,6 +51,6 @@ export async function addReview(data: unknown) {
     return true
   })
   if (!saved) return { status: 404, message: "Project unavailable." }
-  revalidatePath("/work", "layout")
+  refreshReviewPages()
   return { status: 200, message: "Thank you for reviewing this project." }
 }

@@ -2,7 +2,7 @@ import "server-only"
 import { cookies } from "next/headers"
 import { createHash, randomBytes } from "node:crypto"
 import { prisma } from "./db"
-import { owner } from "./mail"
+import { adminEmails } from "./mail"
 
 export const sessionCookie = "dsb-session"
 export const challengeCookie = "dsb-challenge"
@@ -23,11 +23,11 @@ export async function writeCookie(name: string, value: string, maxAge: number) {
 }
 
 export async function isAdmin() {
-  const email = owner()
+  const emails = adminEmails()
   const value = (await cookies()).get(sessionCookie)?.value
-  if (!email || !value) return false
+  if (!emails.length || !value) return false
   const session = await prisma.adminLogin.findFirst({
-    where: { email, sessionHash: hash(value), sessionUntil: { gt: new Date() } },
+    where: { email: { in: emails }, sessionHash: hash(value), sessionUntil: { gt: new Date() } },
     select: { email: true }
   })
   return !!session

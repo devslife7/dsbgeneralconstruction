@@ -138,7 +138,7 @@ async function publishedReviews() {
   await connection()
   try {
     const reviews = await prisma.review.findMany({
-      where: { work: { published: true } },
+      where: { work: { published: true }, comment: { not: "" } },
       orderBy: { id: "desc" },
       take: 3,
       select: { name: true, comment: true, rating: true, work: { select: { title: true } } }

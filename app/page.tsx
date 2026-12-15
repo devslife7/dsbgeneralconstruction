@@ -17,10 +17,10 @@ export default function Home() {
     <>
       <Hero />
       <Points />
+      <Services />
       <AboutSection />
       <Testimonials />
-      <Services />
-      <SimplifiedContactSection className="lg:mb-36 lg:mt-40" />
+      <SimplifiedContactSection className="lg:mb-36" />
     </>
   )
 }

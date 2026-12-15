@@ -3,10 +3,10 @@ import { portfolio, workPath } from "@/lib/portfolio"
 import { business, pageMeta } from "@/lib/site"
 import { signOut } from "@/actions/admin"
 import AddWorkTrigger from "@/components/work/add-work-trigger"
-import { Star } from "lucide-react"
+import { ArrowUpRight, Star } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
-import { isVideo } from "@/lib/utils"
+import { cn, isVideo } from "@/lib/utils"
 
 export const metadata = pageMeta(
   "/work",
@@ -18,14 +18,14 @@ export default async function Work() {
   const works = await portfolio(admin)
   const live = works.filter(w => w.published)
   return (
-    <section className="mx-auto mb-10 mt-5 lg:container lg:mt-10 lg:px-8">
-      <div className="my-container mb-4">
-        <h1 className="mb-1 text-center text-4xl font-bold opacity-70 max-lg:sr-only">Our Work</h1>
-        <p className="mx-auto mb-2 hidden text-center opacity-60 lg:block">
+    <section className="mx-auto mb-12 mt-5 max-w-6xl px-4 lg:mt-10 lg:px-8">
+      <div className="mb-6 text-center lg:mb-8">
+        <h1 className="heading">Our Work</h1>
+        <p className="mt-2 hidden font-light text-gray-600 lg:block">
           You’re invited to browse a selection of recently completed projects below.
         </p>
         {admin && (
-          <div className="flex items-center justify-center gap-5">
+          <div className="mt-4 flex items-center justify-center gap-5">
             <AddWorkTrigger />
             <form action={signOut}>
               <button className="underline">Sign out</button>
@@ -33,20 +33,19 @@ export default async function Work() {
           </div>
         )}
       </div>
-      {!live.length && <p className="my-container py-12 text-center">New projects are coming soon.</p>}
-      <div className="my-container flex flex-wrap justify-center gap-6 lg:gap-4">
+      {!live.length && <p className="py-12 text-center">New projects are coming soon.</p>}
+      <div className="flex flex-wrap justify-center gap-6">
         {live.map(({ id, title, slug, description, files, ratingCount, ratingAvg }, i) => (
           <Link
             key={id}
             href={workPath({ id, slug })}
-            className="tile w-full overflow-hidden rounded-lg bg-white pb-4 shadow-lg sm:max-w-sm lg:max-w-xs"
+            className="group w-full overflow-hidden rounded-lg bg-white shadow-sm transition-shadow hover:shadow-md focus-visible:shadow-md sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
           >
             <div
-              className={
-                files[0]?.includes("/samples/v1/")
-                  ? "relative aspect-[1100/820]"
-                  : "relative h-[400px] bg-background"
-              }
+              className={cn(
+                "relative overflow-hidden bg-background",
+                files[0]?.includes("/samples/v1/") ? "aspect-[1100/820]" : "aspect-[7/8]"
+              )}
             >
               {files[0] &&
                 (isVideo(files[0]) ? (
@@ -60,31 +59,32 @@ export default async function Work() {
                 ) : (
                   <Image
                     src={files[0]}
-                    alt={title}
-                    sizes="(min-width:1024px) 320px, (min-width:640px) 384px, 95vw"
-                    className="object-cover"
+                    alt=""
+                    sizes="(min-width:1152px) 347px, (min-width:1024px) calc((100vw - 112px) / 3), (min-width:640px) calc(50vw - 28px), calc(100vw - 32px)"
+                    className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
                     fill
                     preload={i === 0}
                   />
                 ))}
             </div>
-            <div className="mt-2 break-words px-4">
-              <div className="flex items-end justify-between gap-2">
-                <h2 className="min-w-0 text-lg font-semibold opacity-80">{title}</h2>
-                <span className="flex shrink-0 items-center gap-1 text-sm">
-                  <Star className="fill-primary text-primary" size={16} />
-                  <span className="opacity-70">
-                    {(ratingAvg ?? 0).toFixed(1)}({ratingCount})
-                  </span>
-                </span>
+            <div className="break-words p-5">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="min-w-0 text-xl font-semibold tracking-tight text-gray-800">{title}</h2>
+                <ArrowUpRight aria-hidden className="mt-1 shrink-0 text-primary" size={20} />
               </div>
-              <p className="mt-1 opacity-60">{description}</p>
+              {description && <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>}
+              {ratingCount > 0 && ratingAvg != null && (
+                <span className="mt-3 flex items-center gap-1.5 text-sm text-gray-600">
+                  <Star aria-hidden className="fill-primary text-primary" size={16} />
+                  {ratingAvg.toFixed(1)} ({ratingCount} {ratingCount === 1 ? "review" : "reviews"})
+                </span>
+              )}
             </div>
           </Link>
         ))}
       </div>
       {admin && (
-        <section className="my-container mt-14">
+        <section className="mt-14">
           <h2 className="text-2xl">Private projects</h2>
           <p className="mb-4">Only visible to you. Check existing photos and reviews before publishing.</p>
           {works

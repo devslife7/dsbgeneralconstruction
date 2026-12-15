@@ -6,7 +6,8 @@ import { hostname } from "@/lib/data/blob.json"
 vi.mock("@vercel/blob", () => ({ head: vi.fn(), del: vi.fn() }))
 import { requestCode, verifyCode, signOut } from "@/actions/admin"
 import { adminEmail } from "@/lib/admin-email"
-import { addReview, deleteReview } from "@/actions/review"
+import { adminEmails } from "@/lib/mail"
+import { addReview, deleteReview, removeComment } from "@/actions/review"
 import { addWork, updateWork, removeWork, setPublished } from "@/actions/work"
 import { authorizeUpload } from "@/actions/blob"
 import { sendContactEmail } from "@/actions/contact"
@@ -44,6 +45,7 @@ it("rejects every privileged action without a session", async () => {
     () => updateWork({}),
     () => removeWork(1),
     () => setPublished(1, true),
+    () => removeComment(1),
     () => deleteReview(1),
     () => authorizeUpload("image/jpeg", 150)
   ])
@@ -53,6 +55,14 @@ it("rejects foreign file URLs and malformed form submissions", async () => {
   expect(() => objectKey("https://example.org/anything")).toThrow()
   expect((await sendContactEmail({})).success).toBe(false)
   expect((await addReview({ name: "a", rating: 5.5 })).status).toBe(400)
+})
+it("allows the owner and valid additional admin addresses", () => {
+  vi.stubEnv("ADMIN_EMAILS", " Admin@dsb.example, invalid, , other@dsb.example")
+  try {
+    expect(adminEmails()).toEqual(["owner@dsb.example", "admin@dsb.example", "other@dsb.example"])
+  } finally {
+    vi.unstubAllEnvs()
+  }
 })
 it("does not send codes to addresses outside the allowlist", async () => {
   await requestCode("somebody@dsb.example")
@@ -74,6 +84,7 @@ it("includes the same selectable sign-in code and expiry in HTML and plain text"
 })
 describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
   const owner = "owner@dsb.example"
+  const additional = "admin@dsb.example"
   beforeAll(() => {
     const url = new URL(process.env.TEST_DATABASE_URL!)
     if (!["localhost", "127.0.0.1"].includes(url.hostname) || url.pathname !== "/dsb_test" || url.search)
@@ -82,7 +93,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
   beforeEach(async () => {
     jar.clear()
     send.mockReset().mockResolvedValue({ data: { id: "fake" } })
-    await prisma.adminLogin.deleteMany({ where: { email: owner } })
+    await prisma.adminLogin.deleteMany({ where: { email: { in: [owner, additional] } } })
     await prisma.submissionLimit.deleteMany()
   })
   afterAll(async () => {
@@ -97,6 +108,28 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
     expect(attachments).toHaveLength(2)
     return code
   }
+  it("delivers codes separately and revokes access when an admin is removed", async () => {
+    vi.stubEnv("ADMIN_EMAILS", additional)
+    try {
+      const ownerCode = await issue()
+      const ownerChallenge = jar.get(challengeCookie)!
+      await requestCode(` ${additional.toUpperCase()} `)
+      expect(send.mock.calls.map(([mail]) => mail.to)).toEqual([owner, additional])
+      const code = send.mock.calls[1][0].text.match(/\b\d{6}\b/)[0]
+      vi.stubEnv("ADMIN_EMAILS", "")
+      expect(await verifyCode(code)).toBe(false)
+      vi.stubEnv("ADMIN_EMAILS", additional)
+      expect(await verifyCode(code)).toBe(true)
+      expect(await isAdmin()).toBe(true)
+      vi.stubEnv("ADMIN_EMAILS", "")
+      expect(await isAdmin()).toBe(false)
+      jar.set(challengeCookie, ownerChallenge)
+      expect(await verifyCode(ownerCode)).toBe(true)
+      expect(await isAdmin()).toBe(true)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
   it("accepts only six-digit codes", async () => {
     const code = await issue()
     for (const invalid of ["12345", "12345678", "12345a"]) {
@@ -192,8 +225,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
       await Promise.all([addReview(review), addReview({ ...review, rating: 5 })])
       const item = await project(String(id), false)
       expect(item).toMatchObject({ title: "Test remodel", ratingCount: 2, ratingAvg: 4.5 })
+      await removeComment(item!.Reviews[0].id)
+      expect(await project(String(id), false)).toMatchObject({
+        ratingCount: 2,
+        ratingAvg: 4.5,
+        Reviews: [{ ...item!.Reviews[0], comment: "" }, item!.Reviews[1]]
+      })
       await deleteReview(item!.Reviews[0].id)
-      expect((await project(String(id), false))?.ratingCount).toBe(1)
+      expect(await project(String(id), false)).toMatchObject({
+        ratingCount: 1,
+        ratingAvg: item!.Reviews[1].rating
+      })
       await setPublished(id, false)
       expect(await project(String(id), false)).toBeNull()
       expect((await portfolio()).some(w => w.id === id)).toBe(false)

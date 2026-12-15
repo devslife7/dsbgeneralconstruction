@@ -14,7 +14,7 @@ import {
   withinLimit,
   writeCookie
 } from "@/lib/auth"
-import { mailOwner, owner } from "@/lib/mail"
+import { adminEmails, sendMail } from "@/lib/mail"
 import { adminEmail } from "@/lib/admin-email"
 
 function challengeDigest(challenge: string, code: string) {
@@ -23,8 +23,8 @@ function challengeDigest(challenge: string, code: string) {
 
 export async function requestCode(address: string) {
   const challenge = token()
-  const email = owner()
-  if (!email || typeof address !== "string" || address.trim().toLowerCase() !== email) {
+  const email = typeof address === "string" ? address.trim().toLowerCase() : ""
+  if (!adminEmails().includes(email)) {
     await writeCookie(challengeCookie, challenge, codeSeconds)
     return
   }
@@ -37,7 +37,7 @@ export async function requestCode(address: string) {
       ON CONFLICT ("email") DO UPDATE SET digest=EXCLUDED.digest, "requestedAt"=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'), attempts=0
       WHERE "AdminLogin"."requestedAt" <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')-interval '60 seconds'`
     if (!issued) return
-    await mailOwner(`${business.name} admin sign-in code`, await adminEmail(code, codeSeconds / 60))
+    await sendMail(email, `${business.name} admin sign-in code`, await adminEmail(code, codeSeconds / 60))
     await writeCookie(challengeCookie, challenge, codeSeconds)
   } catch {
     // Return the same response for unknown addresses, throttling and mail failures.
@@ -48,16 +48,15 @@ export async function requestCode(address: string) {
 export async function verifyCode(code: string) {
   const jar = await cookies()
   const challenge = jar.get(challengeCookie)?.value
-  const email = owner()
-  if (!email || !challenge || typeof code !== "string" || !/^\d{6}$/.test(code)) return false
+  if (!challenge || typeof code !== "string" || !/^\d{6}$/.test(code)) return false
   const session = token()
   // Consume the challenge under the row lock so only one concurrent request can win.
   const valid = await prisma.$transaction(async tx => {
     const where = {
-      email,
+      email: { in: adminEmails() },
       attempts: { lt: 5 },
       requestedAt: { gt: new Date(Date.now() - codeSeconds * 1000) },
-      // Requests from unrelated browsers must not consume the owner's attempts.
+      // Only the requesting browser can use this admin's attempts.
       digest: { startsWith: hash(challenge) + "." }
     }
     const result = await tx.adminLogin.updateMany({
