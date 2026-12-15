@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="square-title">
+  <title id="square-title">CSB General Construction — Square and Pencil</title>
+  <path fill="#000000" d="M5 7H25V75H93V95H5Z"/>
+  <path fill="#FFFFFF" d="M5 20H15V25H5ZM5 35H12V40H5ZM5 50H15V55H5ZM5 65H12V70H5ZM30 88H35V95H30ZM45 85H50V95H45ZM60 88H65V95H60ZM75 85H80V95H75Z"/>
+  <path fill="#FFFFFF" d="M72 12 76 8 92 24 88 28Z"/>
+  <path fill="#FF9100" d="M37 47 72 12 88 28 53 63 31 69Z"/>
+  <path fill="#000000" d="M76 8 82 2 98 18 92 24ZM34 58 42 66 31 69Z"/>
+</svg>

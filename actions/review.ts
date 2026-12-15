@@ -1,62 +1,45 @@
 "use server"
 import { revalidatePath } from "next/cache"
-import { prisma } from "../lib/db"
-import { ReviewSchema } from "@/lib/validators/review"
+import type { Prisma } from "@prisma/client"
+import { prisma } from "@/lib/db"
+import { requireAdmin, withinLimit } from "@/lib/auth"
+import { ReviewSchema, idSchema } from "@/lib/validators/review"
 
-export async function deleteReview(reviewId: number) {
-  const deleted = await prisma.review.delete({
-    where: {
-      id: reviewId
-    }
+async function refreshRating(tx: Prisma.TransactionClient, workId: number) {
+  const result = await tx.review.aggregate({ where: { workId }, _avg: { rating: true }, _count: true })
+  await tx.work.update({
+    where: { id: workId },
+    data: { ratingCount: result._count, ratingAvg: result._avg.rating ?? 0 }
   })
+}
 
-  const workId = deleted.workId
-  updateWorkReviewAverage(workId)
-  revalidatePath("/work")
-  return deleted
+export async function deleteReview(id: number) {
+  await requireAdmin()
+  idSchema.parse(id)
+  await prisma.$transaction(async tx => {
+    const { workId } = await tx.review.findUniqueOrThrow({ where: { id } })
+    await tx.$queryRaw`SELECT id FROM "Work" WHERE id=${workId} FOR UPDATE`
+    await tx.review.delete({ where: { id } })
+    await refreshRating(tx, workId)
+  })
+  revalidatePath("/work", "layout")
 }
 
 export async function addReview(data: unknown) {
-  const parsedData = ReviewSchema.safeParse(data)
-  if (!parsedData.success) {
-    let errorMessage = ""
-    parsedData.error.issues.forEach(issue => {
-      errorMessage = errorMessage + "\n " + issue.message
-    })
-    return { status: 406, message: errorMessage }
-  }
-  const workId = parsedData.data.workId as number
-  const work = prisma.review.findUnique({
-    where: {
-      id: workId
-    }
+  const parsed = ReviewSchema.safeParse(data)
+  if (!parsed.success) return { status: 400, message: "Check your rating, name and comment." }
+  const { workId } = parsed.data
+  if (!(await withinLimit("review", 30))) return { status: 429, message: "Please try again later." }
+  const saved = await prisma.$transaction(async tx => {
+    const rows = await tx.$queryRaw<
+      { id: number }[]
+    >`SELECT id FROM "Work" WHERE id=${workId} AND published FOR UPDATE`
+    if (!rows.length) return false
+    await tx.review.create({ data: parsed.data })
+    await refreshRating(tx, workId)
+    return true
   })
-
-  if (!work) return { status: 404, message: "Work not found" }
-
-  try {
-    await prisma.review.create({ data: parsedData.data })
-    await updateWorkReviewAverage(workId)
-    revalidatePath("/work")
-    return { status: 200, message: "Successfully added Review" }
-  } catch (e) {
-    console.error(e)
-    return { status: 500, message: "Failed to add Review" }
-  }
-}
-
-const updateWorkReviewAverage = async (workId: number) => {
-  const ratingAggregate = await prisma.review.aggregate({
-    _avg: { rating: true },
-    where: { workId },
-    _count: { rating: true }
-  })
-
-  const ratingAvg = ratingAggregate._avg.rating ? ratingAggregate._avg.rating : 0
-  const ratingCount = ratingAggregate._count.rating
-
-  await prisma.work.update({
-    where: { id: workId },
-    data: { ratingAvg, ratingCount: ratingCount }
-  })
+  if (!saved) return { status: 404, message: "Project unavailable." }
+  revalidatePath("/work", "layout")
+  return { status: 200, message: "Thank you for reviewing this project." }
 }

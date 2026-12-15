@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="doorway-title">
+  <title id="doorway-title">CSB General Construction — Doorway C</title>
+  <path fill="#000000" d="M95 64C89 83 73 96 51 96A46 46 0 1 1 51 4C73 4 89 17 95 36H65V64Z"/>
+  <path fill="#FFFFFF" d="M27 43 51 22 75 43V76H27Z"/>
+  <path fill="#FF9100" d="M39 48 63 41V76L39 83Z"/>
+</svg>

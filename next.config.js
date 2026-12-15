@@ -1,51 +1,26 @@
+const { hostname } = require("./lib/data/blob.json")
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: false,
-  swcMinify: true,
-  optimizeFonts: true,
-  images: {
-    remotePatterns: [
+module.exports = {
+  poweredByHeader: false,
+  async headers() {
+    return [
       {
-        hostname: "localhost"
-      },
-      {
-        protocol: "https",
-        hostname: "dsbgeneralconstruction-images-videos.s3.amazonaws.com"
-      },
-      {
-        protocol: "https",
-        hostname: "dsbgeneralconstruction-api-production.up.railway.app"
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com"
-      },
-      {
-        protocol: "https",
-        hostname: "plus.unsplash.com"
-      },
-      {
-        protocol: "https",
-        hostname: "www.gravatar.com"
-      },
-      {
-        protocol: "https",
-        hostname: "dsbgeneralconstruction-images-videos.s3.us-east-1.amazonaws.com"
-      },
-      {
-        protocol: "https",
-        hostname: "ui-avatars.com"
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+        ]
       }
     ]
   },
-
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: [{ loader: "@svgr/webpack", options: { icon: true } }]
-    })
-    return config
+  images: {
+    remotePatterns: ["/uploads/**", "/samples/v1/**"].map(pathname => ({
+      protocol: "https",
+      hostname,
+      pathname,
+      search: ""
+    }))
   }
 }
-
-module.exports = nextConfig

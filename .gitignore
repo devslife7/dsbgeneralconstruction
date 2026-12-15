@@ -43,3 +43,5 @@ playground.js
 
 # assets
 _assets
+/test-results/
+/playwright-report/

@@ -11,6 +11,8 @@ datasource db {
 }
 
 model Work {
+  published   Boolean  @default(false)
+  slug        String?  @unique
   id          Int      @id @default(autoincrement())
   title       String
   description String?
@@ -27,4 +29,19 @@ model Review {
   rating  Int
   workId  Int
   work    Work   @relation(fields: [workId], references: [id], onDelete: Cascade)
+}
+
+model AdminLogin {
+  email        String    @id
+  digest       String
+  requestedAt  DateTime
+  attempts     Int       @default(0)
+  sessionHash  String?   @unique
+  sessionUntil DateTime?
+}
+
+model SubmissionLimit {
+  key     String   @id
+  count   Int
+  expires DateTime
 }

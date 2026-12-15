@@ -1,17 +1,6 @@
+import "server-only"
 import { PrismaClient } from "@prisma/client"
 
-// PrismaClient is attached to the `global` object in development to prevent
-// exhausting your database connection limit.
-//
-// Learn more:
-// https://pris.ly/d/help/next-js-best-practices
-
-const globalForPrisma = global as unknown as { prisma: PrismaClient }
-
-export const prisma =
-    globalForPrisma.prisma ||
-    new PrismaClient({
-        log: ["query"],
-    })
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
+const shared = globalThis as typeof globalThis & { prisma?: PrismaClient }
+export const prisma = shared.prisma ?? new PrismaClient()
+if (process.env.NODE_ENV !== "production") shared.prisma = prisma

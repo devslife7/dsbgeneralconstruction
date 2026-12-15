@@ -1,0 +1,193 @@
+import { beforeAll, beforeEach, afterAll, it, expect, vi, describe } from "vitest"
+import { PrismaClient } from "@prisma/client"
+import { head, del } from "@vercel/blob"
+import { getPayloadFromClientToken } from "@vercel/blob/client"
+import { hostname } from "@/lib/data/blob.json"
+vi.mock("@vercel/blob", () => ({ head: vi.fn(), del: vi.fn() }))
+import { requestCode, verifyCode, signOut } from "@/actions/admin"
+import { addReview, deleteReview } from "@/actions/review"
+import { addWork, updateWork, removeWork, setPublished } from "@/actions/work"
+import { authorizeUpload } from "@/actions/blob"
+import { sendContactEmail } from "@/actions/contact"
+import { isAdmin, challengeCookie, sessionCookie } from "@/lib/auth"
+import { objectKey } from "@/lib/storage"
+import { project, portfolio } from "@/lib/portfolio"
+import { prisma } from "@/lib/db"
+
+const { jar, send } = vi.hoisted(() => ({ jar: new Map<string, string>(), send: vi.fn() }))
+vi.mock("server-only", () => ({}))
+vi.mock("react", () => ({ cache: (fn: unknown) => fn }))
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
+vi.mock("next/headers", () => ({
+  cookies: () => ({
+    get: (name: string) => ({ value: jar.get(name) }),
+    set: (key: string, value: string) => jar.set(key, value),
+    delete: (key: string) => jar.delete(key)
+  })
+}))
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send }
+  }
+}))
+vi.mock("@/lib/db", () => ({
+  prisma: new PrismaClient({
+    datasources: { db: { url: process.env.TEST_DATABASE_URL || "postgresql://localhost:1/dsb_test" } }
+  })
+}))
+
+it("rejects every privileged action without a session", async () => {
+  for (const action of [
+    () => addWork({}),
+    () => updateWork({}),
+    () => removeWork(1),
+    () => setPublished(1, true),
+    () => deleteReview(1),
+    () => authorizeUpload("image/jpeg", 150)
+  ])
+    await expect(action()).rejects.toThrow("Sign in required")
+})
+it("rejects foreign file URLs and malformed form submissions", async () => {
+  expect(() => objectKey("https://example.org/anything")).toThrow()
+  expect((await sendContactEmail({})).success).toBe(false)
+  expect((await addReview({ name: "a", rating: 5.5 })).status).toBe(400)
+})
+it("does not send codes to addresses outside the allowlist", async () => {
+  await requestCode("somebody@dsb.example")
+  expect(send).not.toHaveBeenCalled()
+  expect(jar.has(sessionCookie)).toBe(false)
+})
+describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
+  const owner = "owner@dsb.example"
+  beforeAll(() => {
+    const url = new URL(process.env.TEST_DATABASE_URL!)
+    if (!["localhost", "127.0.0.1"].includes(url.hostname) || url.pathname !== "/dsb_test" || url.search)
+      throw Error("Use only a local dsb_test database")
+  })
+  beforeEach(async () => {
+    jar.clear()
+    send.mockReset().mockResolvedValue({ data: { id: "fake" } })
+    await prisma.adminLogin.deleteMany({ where: { email: owner } })
+    await prisma.submissionLimit.deleteMany()
+  })
+  afterAll(async () => {
+    await prisma.$disconnect()
+  })
+  async function issue() {
+    await requestCode(owner.toUpperCase())
+    expect(send).toHaveBeenCalledOnce()
+    return send.mock.calls[0][0].text.match(/\d{8}/)[0]
+  }
+  it("enforces browser binding, cooldown, one use, logout and session revocation", async () => {
+    const code = await issue()
+    await requestCode(owner)
+    expect(send).toHaveBeenCalledOnce()
+    const challenge = jar.get(challengeCookie)!
+    jar.set(challengeCookie, "other")
+    for (let i = 0; i < 5; i++) expect(await verifyCode(code)).toBe(false)
+    expect(await verifyCode(code)).toBe(false)
+    jar.set(challengeCookie, challenge)
+    expect(await verifyCode(code)).toBe(true)
+    jar.set(challengeCookie, challenge)
+    expect(await verifyCode(code)).toBe(false)
+    expect(await isAdmin()).toBe(true)
+    const old = jar.get(sessionCookie)!
+    await signOut()
+    jar.set(sessionCookie, old)
+    expect(await isAdmin()).toBe(false)
+  })
+  it("locks after five incorrect codes", async () => {
+    const code = await issue()
+    for (let i = 0; i < 5; i++) expect(await verifyCode("00000000")).toBe(false)
+    expect(await verifyCode(code)).toBe(false)
+  })
+  it("expires codes", async () => {
+    const code = await issue()
+    await prisma.adminLogin.update({ where: { email: owner }, data: { requestedAt: new Date(0) } })
+    expect(await verifyCode(code)).toBe(false)
+  })
+  it("delivers plain text only to the configured owner and handles provider rejection", async () => {
+    const details = { name: "Alex", email: "alex@example.org", message: "Estimate for <b>kitchen</b>" }
+    expect((await sendContactEmail(details)).success).toBe(true)
+    expect(send.mock.calls[0][0]).toMatchObject({
+      to: owner,
+      replyTo: details.email,
+      text: expect.stringContaining(details.message)
+    })
+    send.mockResolvedValueOnce({ error: { message: "failed" } })
+    expect((await sendContactEmail(details)).success).toBe(false)
+  })
+  it("signs uploads, validates object metadata and keeps ratings and publication state consistent", async () => {
+    expect(await verifyCode(await issue())).toBe(true)
+    await expect(authorizeUpload("text/html", 1)).rejects.toThrow()
+    await expect(authorizeUpload("image/png", 10000001)).rejects.toThrow()
+    const { token, pathname } = await authorizeUpload("image/png", 200)
+    const payload = getPayloadFromClientToken(token)
+    expect(payload).toMatchObject({
+      pathname,
+      maximumSizeInBytes: 200,
+      allowedContentTypes: ["image/png"],
+      allowOverwrite: false
+    })
+    expect(payload.validUntil).toBeLessThanOrEqual(Date.now() + 300000)
+    const file = "https://" + hostname + "/" + pathname
+    expect(objectKey(file)).toBe(pathname)
+    expect(() => objectKey(file + "?other")).toThrow()
+    expect(() => objectKey("https://other.public.blob.vercel-storage.com/" + pathname)).toThrow()
+    expect(() => objectKey("https://" + hostname + "/samples/v1/fence-1.webp")).toThrow()
+    vi.mocked(head).mockResolvedValue({ url: file, size: 200, contentType: "image/png" } as Awaited<
+      ReturnType<typeof head>
+    >)
+    const data = { title: "Test kitchen", description: "Temporary integration test", files: [file] }
+    try {
+      expect((await addWork(data)).success).toBe(true)
+      const { id } = await prisma.work.findFirstOrThrow({ where: { files: { has: file } } })
+      await updateWork({ ...data, id, title: "Test remodel" })
+      const review = { name: "Alex", comment: "Nice project", rating: 4, workId: id }
+      expect((await addReview({ ...review, workId: 2147483647 })).status).toBe(404)
+      await Promise.all([addReview(review), addReview({ ...review, rating: 5 })])
+      const item = await project(String(id), false)
+      expect(item).toMatchObject({ title: "Test remodel", ratingCount: 2, ratingAvg: 4.5 })
+      await deleteReview(item!.Reviews[0].id)
+      expect((await project(String(id), false))?.ratingCount).toBe(1)
+      await setPublished(id, false)
+      expect(await project(String(id), false)).toBeNull()
+      expect((await portfolio()).some(w => w.id === id)).toBe(false)
+      expect((await addReview(review)).status).toBe(404)
+      await removeWork(id)
+      expect(head).toHaveBeenCalledWith(pathname)
+      expect(del).toHaveBeenCalledWith([pathname])
+      expect(await prisma.review.count({ where: { workId: id } })).toBe(0)
+    } finally {
+      vi.mocked(head).mockReset()
+      vi.mocked(del).mockReset()
+      await prisma.work.deleteMany({ where: { files: { has: file } } })
+    }
+  })
+})
+
+it("keeps preview details out of search and includes only published URLs on launch", async () => {
+  const { default: sitemap } = await import("@/app/sitemap")
+  const { default: robots } = await import("@/app/robots")
+  const site = await import("@/lib/site")
+  if (!site.ready) {
+    expect(await sitemap()).toEqual([])
+    expect(robots().rules).toMatchObject({ disallow: "/" })
+  }
+  vi.resetModules()
+  vi.stubEnv("PUBLIC_PHONE", "703-555-0123")
+  vi.stubEnv("PUBLIC_EMAIL", "site@example.org")
+  vi.stubEnv("SITE_URL", "https://www.example.org")
+  const { default: liveRobots } = await import("@/app/robots")
+  expect(liveRobots().sitemap).toBe("https://www.example.org/sitemap.xml")
+  vi.doMock("@/lib/portfolio", () => ({
+    portfolio: async () => [{ id: 1, slug: "sage-kitchen" }],
+    workPath: (p: { slug: string }) => "/work/" + p.slug
+  }))
+  const { default: liveMap } = await import("@/app/sitemap")
+  const urls = (await liveMap()).map(s => s.url)
+  expect(urls).toContain("https://www.example.org/work/sage-kitchen")
+  expect(urls.some(url => url.includes("admin"))).toBe(false)
+  vi.unstubAllEnvs()
+})

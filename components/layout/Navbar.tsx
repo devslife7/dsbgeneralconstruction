@@ -1,89 +1,67 @@
 "use client"
-import { useState } from "react"
+import BrandLink from "./BrandLink"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CloseSVG, LogoSVG, MenuSVG } from "@/public/svgs"
-import { cn } from "@/lib/utils"
+import { useState } from "react"
 import { navigationLinks } from "@/lib/data/navigationLinks"
+import Icon from "@/components/ui/site-icon"
+import { cn } from "@/lib/utils"
 
-export default function Navbar() {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const pathname = usePathname()
-
-  const toggleMobileNavOpen = () => setMobileNavOpen(!mobileNavOpen)
-
-  const renderNavLinks = () => {
-    const isActive = (link: string) => {
-      if (pathname === link) return "text-primary"
-      else return pathname.includes(link) && link !== "/" ? "text-primary" : "hover:text-gray-400"
-    }
-    return navigationLinks.map((link, index) => (
-      <Link
-        key={index}
-        href={link.href}
-        className={`px-0 font-extralight leading-7 transition-all ${isActive(link.href)}`}
-      >
-        {link.label}
-      </Link>
-    ))
-  }
-
-  const renderNavLinksMobile = () => {
-    const mobileNavStyles = "border-spacing-4 border-[3px] border-primary text-primary"
-    const isActive = (link: string) => {
-      if (pathname === link) return mobileNavStyles
-      else return pathname.includes(link) && link !== "/" && mobileNavStyles
-    }
-    return (
-      <nav>
-        <ul
-          className={cn(
-            "my-container fixed -top-[100%] left-0 z-10 h-full bg-custom-white py-10 text-center transition-all duration-300 ease-in lg:hidden",
-            { "top-32 ": mobileNavOpen }
-          )}
-        >
-          {navigationLinks.map((link, index) => (
-            <li key={index}>
-              <Link
-                href={link.href}
-                className={cn("block py-7 text-xl", isActive(link.href))}
-                onClick={toggleMobileNavOpen}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
-
+export default function Navbar({ phone }: { phone: string }) {
+  const [open, setOpen] = useState(false)
+  const path = usePathname()
   return (
     <>
-      <div className="h-32"></div>
-      <header className="fixed top-0 z-20 w-full bg-custom-white transition-all duration-300 ease-in-out">
-        <nav className="my-container flex h-32 items-center justify-between">
+      <div className="h-32" aria-hidden="true" />
+      <header
+        className="fixed inset-x-0 top-0 z-20 bg-custom-white"
+        onKeyDown={e => {
+          if (e.key === "Escape") setOpen(false)
+        }}
+      >
+        <nav aria-label="Main" className="my-container flex h-32 items-center justify-between">
           <div className="mt-6 lg:mt-0 lg:flex-1">
-            <Link href="/" className="text-xl font-semibold leading-none opacity-80">
-              <LogoSVG className="mb-2 mr-2 inline-block text-3xl text-primary" />
-              <span className="text-primary">DSB</span> General Construction
-            </Link>
-            <p className="mt-2 break-normal text-sm font-extralight lg:ml-5 lg:hidden">123-456-7890</p>
+            <BrandLink onClick={() => setOpen(false)} />
+            <p className="mt-2 text-sm font-extralight lg:hidden">{phone}</p>
           </div>
-          <div className="hidden lg:flex lg:gap-x-7">{renderNavLinks()}</div>
-
-          <p className="bg-blue hidden break-normal font-extralight lg:ml-7 lg:block">123-456-7890</p>
-          <button className="p-2.5 transition-all lg:hidden" onClick={toggleMobileNavOpen}>
-            <span className="sr-only">Open main menu</span>
-            {mobileNavOpen ? (
-              <CloseSVG className="text-3xl opacity-80 aria-pressed:bg-red-300" />
-            ) : (
-              <MenuSVG className="text-3xl opacity-80" />
-            )}
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="navigation"
+            className="p-2.5 text-3xl opacity-80 lg:hidden"
+            onClick={() => setOpen(!open)}
+          >
+            <Icon name={open ? "close" : "menu"} />
           </button>
+          <div
+            id="navigation"
+            className={cn(
+              "fixed inset-x-0 bottom-0 top-32 overflow-y-auto bg-custom-white px-4 py-10 text-center lg:static lg:flex lg:gap-7 lg:overflow-visible lg:p-0",
+              !open && "hidden"
+            )}
+          >
+            {navigationLinks.map(({ href, label }) => {
+              const active = path === href || path.startsWith(href + "/")
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "block py-7 text-xl font-extralight leading-7 transition-colors lg:py-0 lg:text-base lg:leading-7",
+                    active ? "text-primary max-lg:border-[3px] max-lg:border-primary" : "hover:text-gray-500"
+                  )}
+                >
+                  {label}
+                </Link>
+              )
+            })}
+          </div>
+          <p className="ml-7 hidden font-extralight lg:block">{phone}</p>
         </nav>
       </header>
-      {renderNavLinksMobile()}
     </>
   )
 }

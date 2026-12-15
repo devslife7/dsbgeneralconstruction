@@ -1,58 +1,67 @@
 "use client"
+import { Star } from "lucide-react"
+import type { Review } from "@prisma/client"
 import { deleteReview } from "@/actions/review"
-import { DeleteSVG, PlusSVG, StarFilledSVG } from "@/public/svgs"
 import { useState } from "react"
+import { toast } from "sonner"
 import ReviewForm from "./forms/ReviewForm"
 import { Modal } from "../ui/modal"
-import { Button } from "../ui/button"
-
-export default function ReviewList({ reviews, workId }: { reviews: any; workId: number }) {
-  const [formOpen, setFormOpen] = useState<boolean>(false)
-
-  const removeReview = async (reviewId: number) => {
-    confirm("Are you sure you want to delete this review?") && (await deleteReview(reviewId))
-  }
-  const RenderReviews = () => {
-    return (
-      <div className="mb-10 mt-2">
-        {reviews.map((review: any, index: number) => (
-          <div key={index} className="py-4">
-            <div className="flex gap-2">
-              <div className="inline-flex h-10 w-14 items-center justify-center rounded-full bg-gray-800">
-                <span className="text-xl uppercase text-white">{review.name.charAt(0)}</span>
-              </div>
-              <div className="w-full text-gray-500">
-                <span className="flex w-full items-center justify-between whitespace-nowrap text-sm font-medium text-gray-800">
-                  <div>{review.name}</div>
-                </span>
-                <div className="text-left text-sm">{review.comment}</div>
-              </div>
-              <div className="flex items-start justify-center gap-[0.18rem]">
-                <span className="text-base">{review.rating}</span>
-                <StarFilledSVG className="mt-[0.2rem]  text-primary" />
-              </div>
-              <DeleteSVG
-                className="rounded-sm text-2xl text-red-500 hover:cursor-pointer hover:bg-gray-100"
-                onClick={() => removeReview(review.id)}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
+export default function ReviewList({
+  reviews,
+  admin,
+  workId,
+  published
+}: {
+  reviews: Review[]
+  admin: boolean
+  workId: number
+  published: boolean
+}) {
+  const [open, setOpen] = useState(false)
   return (
-    <>
-      <Button size={"sm"} className="mt-6 w-full" onClick={() => setFormOpen(true)}>
-        Add Review <span className="-mt-[2px] ml-1 text-lg">+</span>
-      </Button>
-      <Modal open={formOpen} onOpenChange={setFormOpen}>
-        <Modal.Content title="Add Review">
-          <ReviewForm workId={workId} setFormOpen={setFormOpen} />
-        </Modal.Content>
-      </Modal>
-      <RenderReviews />
-    </>
+    <section className="mt-6">
+      <h2 className="sr-only">Reviews</h2>
+      {published && (
+        <Modal open={open} onOpenChange={setOpen}>
+          <Modal.Trigger className="cta px-3 text-sm">Add Review +</Modal.Trigger>
+          <Modal.Content title="Review this project">
+            <ReviewForm workId={workId} setFormOpen={setOpen} />
+          </Modal.Content>
+        </Modal>
+      )}
+      {reviews.map(r => (
+        <article className="flex gap-2 py-4" key={r.id}>
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-800 text-xl uppercase text-white"
+          >
+            {r.name.charAt(0)}
+          </span>
+          <div className="min-w-0 flex-1 text-sm">
+            <h3 className="font-medium text-gray-800">{r.name}</h3>
+            <p className="text-gray-500">{r.comment}</p>
+          </div>
+          <span className="flex gap-1">
+            {r.rating}
+            <Star size={19} className="fill-primary text-primary" />
+          </span>
+          {admin && (
+            <button
+              className="mt-3 underline"
+              onClick={async () => {
+                if (confirm("Delete this review?"))
+                  try {
+                    await deleteReview(r.id)
+                  } catch {
+                    toast.error("Could not delete this review.")
+                  }
+              }}
+            >
+              Delete review
+            </button>
+          )}
+        </article>
+      ))}
+    </section>
   )
 }

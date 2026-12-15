@@ -4,7 +4,14 @@ import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 import { servicesData } from "@/lib/data/services"
 
-export default function page() {
+import { business, pageMeta } from "@/lib/site"
+export const metadata = pageMeta(
+  "/services",
+  "Remodeling & Construction Services",
+  `Plan a kitchen or bathroom remodel, flooring, carpentry, fencing or concrete project with ${business.name} in Northern Virginia.`
+)
+
+export default function ServicesPage() {
   const renderServices = () => (
     <div className="grid xl:container max-sm:space-y-4 sm:grid-cols-2 sm:gap-4 lg:mx-auto lg:grid-cols-3 xl:px-8">
       {servicesData.map((service, idx) => {
@@ -15,9 +22,9 @@ export default function page() {
                 src={service.src}
                 alt={service.title}
                 fill
-                sizes="auto"
+                sizes="(min-width:1024px) 384px, (min-width:640px) 50vw, 100vw"
                 className="object-cover"
-                priority={idx < 4}
+                preload={idx < 3}
                 placeholder="blur"
               />
             </div>

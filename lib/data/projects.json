@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "sage-kitchen",
+    "title": "Sage kitchen",
+    "description": "Sage cabinetry wraps around a white peninsula, with a matching built-in beside the dining area.",
+    "files": [
+      "/projects/sage-kitchen-1.webp",
+      "/projects/sage-kitchen-2.webp"
+    ]
+  },
+  {
+    "slug": "stone-house",
+    "title": "Stone entrance",
+    "description": "An arched stone entry and a covered porch frame the front of this home.",
+    "files": [
+      "/projects/stone-house-1.webp"
+    ]
+  },
+  {
+    "slug": "classic-kitchen",
+    "title": "Classic white kitchen",
+    "description": "Crown molding, paneled cabinets and stone counters carry through from the range wall to the island.",
+    "files": [
+      "/projects/classic-kitchen-1.webp",
+      "/projects/classic-kitchen-2.webp"
+    ]
+  },
+  {
+    "slug": "oak-stairs",
+    "title": "Oak staircase",
+    "description": "Natural wood treads meet white risers and a dark handrail at the turn of the stairs.",
+    "files": [
+      "/projects/oak-stairs-1.webp",
+      "/projects/oak-stairs-2.webp"
+    ]
+  },
+  {
+    "slug": "custom-storage",
+    "title": "Built-in storage",
+    "description": "Divided shelves, open cubbies and full-height cabinets make space for everyday storage.",
+    "files": [
+      "/projects/custom-storage-1.webp",
+      "/projects/custom-storage-2.webp",
+      "/projects/custom-storage-3.webp"
+    ]
+  },
+  {
+    "slug": "open-kitchen",
+    "title": "Open kitchen",
+    "description": "A long island and three pendant lights connect the kitchen to the rest of the main floor.",
+    "files": [
+      "/projects/open-kitchen-1.webp",
+      "/projects/open-kitchen-2.webp"
+    ]
+  }
+]

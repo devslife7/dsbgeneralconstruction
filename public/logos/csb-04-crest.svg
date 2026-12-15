@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="crest-title">
+  <title id="crest-title">CSB General Construction — Builder’s Crest</title>
+  <path fill="#000000" d="M4 37 50 11 96 37V73L50 97 4 73Z"/>
+  <path fill="#FF9100" d="M4 29 50 3 96 29V41L50 15 4 41Z"/>
+  <g fill="#FFFFFF">
+    <path d="M18 40H34V47H22L20 49V60L22 62H34V69H18L12 63V46Z"/>
+    <path d="M39 45 44 40H61V47H47V51H56L61 56V64L56 69H39V62H53V58H44L39 53Z"/>
+    <path fill-rule="evenodd" d="M66 40H83L88 45V52L85 54.5 88 57V64L83 69H66ZM74 46V51H80V46ZM74 58V63H80V58Z"/>
+  </g>
+  <path fill="#FF9100" d="M37 77H63L50 84Z"/>
+</svg>

@@ -1,21 +1,8 @@
 import { z } from "zod"
-
 export const ContactFormSchema = z.object({
-  name: z
-    .string()
-    .min(1, { message: "Name is required" })
-    .min(3, { message: "Name must contain at least 3 characters" })
-    .max(50, { message: "Name must be less than 50 characters" }),
-  email: z
-    .string()
-    .min(1, { message: "Email is required" })
-    .email({ message: "Please enter a valid email address" }),
-  phone: z.string().optional(),
-  message: z
-    .string()
-    .min(1, { message: "Message is required" })
-    .min(10, { message: "Message must be at least 10 characters" })
-    .max(1000, { message: "Message must be less than 1000 characters" })
+  name: z.string().trim().min(2, "Please enter your name.").max(80),
+  email: z.string().trim().max(254).email("Please enter a valid email address."),
+  phone: z.string().trim().max(32).optional(),
+  message: z.string().trim().min(10, "Tell us a little more (at least 10 characters).").max(1000)
 })
-
 export type ContactFormTypes = z.infer<typeof ContactFormSchema>

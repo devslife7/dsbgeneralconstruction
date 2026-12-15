@@ -1,20 +1,9 @@
 import { z } from "zod"
-
+export const idSchema = z.number().int().positive().max(2147483647)
 export const ReviewSchema = z.object({
-  name: z.string().min(3, "Name must contain at least 3 character(s)"),
-  comment: z.string().min(3, "Comment must contain at least 3 character(s)"),
-  rating: z.number().min(1, "Missing star rating").max(5),
-  workId: z.number()
+  name: z.string().trim().min(2).max(80),
+  comment: z.string().trim().min(3).max(1500),
+  rating: z.number().int().min(1).max(5),
+  workId: idSchema
 })
-
-export type ReviewFormType = z.infer<typeof ReviewSchema>
-
-export interface ReviewType extends ReviewFormType {
-  id: number
-}
-
-export type ReviewErrors = {
-  name?: string
-  comment?: string
-  rating?: string
-}
+export type ReviewType = z.infer<typeof ReviewSchema> & { id: number }

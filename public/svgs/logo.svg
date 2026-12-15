@@ -1,6 +1,11 @@
-<svg preserveAspectRatio="xMidYMid meet" data-bbox="20.25 31.386 160 135.979" viewBox="20.25 31.386 160 135.979" xmlns="http://www.w3.org/2000/svg" data-type="color" role="img" aria-label="Homepage">
-    <g>
-        <path fill="currentColor" d="M91.47 42.012L80.845 31.386 20.25 92.439v74.926h15.027V99.744l-.174-.085L91.47 42.012z" data-color="1"></path>
-        <path fill="currentColor" d="M130.098 42.04l.028-.028L119.5 31.386 52.313 99.721l.022.023h-.022v67.621h99.159v-15.027l-.495-52.594h-.023l.023-.023-32.186-30.839-10.248 10.248 27.407 26.713v46.495H67.339V105.87l52.149-53.039 45.822 44.506-.175.085.088 69.943h15.027V92.439L130.098 42.04z" data-color="1"></path>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-labelledby="crest-title">
+  <title id="crest-title">CSB General Construction — Builder’s Crest</title>
+  <path fill="#000000" d="M4 37 50 11 96 37V73L50 97 4 73Z"/>
+  <path fill="#FF9100" d="M4 29 50 3 96 29V41L50 15 4 41Z"/>
+  <g fill="#FFFFFF">
+    <path d="M18 40H34V47H22L20 49V60L22 62H34V69H18L12 63V46Z"/>
+    <path d="M39 45 44 40H61V47H47V51H56L61 56V64L56 69H39V62H53V58H44L39 53Z"/>
+    <path fill-rule="evenodd" d="M66 40H83L88 45V52L85 54.5 88 57V64L83 69H66ZM74 46V51H80V46ZM74 58V63H80V58Z"/>
+  </g>
+  <path fill="#FF9100" d="M37 77H63L50 84Z"/>
 </svg>

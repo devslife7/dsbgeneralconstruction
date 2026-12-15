@@ -1,35 +1,34 @@
+import brand from "@/lib/data/brand.json"
 import Link from "next/link"
-import { socialMediaLinks } from "@/lib/data/socialMediaLinks"
+import Icon from "@/components/ui/site-icon"
+import BrandLink from "./BrandLink"
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
-
-  const renderSocialLinks = () => {
-    return socialMediaLinks.map((link, index) => (
-      <Link
-        key={index}
-        className="text-3xl hover:text-primary"
-        href={link.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={link.label}
-      >
-        {link.icon}
-      </Link>
-    ))
-  }
-
+  const instagram = process.env.INSTAGRAM_HANDLE?.trim().replace(/^@/, "")
   return (
     <footer className="sticky top-full mt-auto bg-custom-black text-custom-white">
-      <div className="my-container flex h-52 flex-col items-center justify-center gap-y-4 md:flex-row md:justify-between">
-        <div className="text-center text-xl">
-          <span className="text-primary">DSB</span> General Construction
+      <div className="my-container flex min-h-52 flex-col items-center justify-center gap-y-4 py-6 md:flex-row md:justify-between">
+        <BrandLink />
+        <div className="text-center">
+          Copyright © {new Date().getFullYear()} <span className="text-primary">{brand.initials}</span>{" "}
+          {brand.descriptor}. All rights reserved.
         </div>
-        <div className="text-center ">
-          Copyright © {currentYear} <span className="text-primary">DSB</span> General Construction. All
-          rights reserved.
+        <div className="flex items-center justify-center gap-6">
+          {instagram && (
+            <a
+              className="text-3xl hover:text-primary"
+              href={`https://www.instagram.com/${encodeURIComponent(instagram)}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
+              <Icon name="socials/instagram" />
+            </a>
+          )}
+          <Link className="py-3 hover:text-primary" href="/admin">
+            Admin
+          </Link>
         </div>
-        <div className="flex justify-center gap-x-6">{renderSocialLinks()}</div>
       </div>
     </footer>
   )

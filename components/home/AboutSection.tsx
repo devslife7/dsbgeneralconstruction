@@ -8,13 +8,12 @@ export default function AboutSection() {
   return (
     <div className="my-container my-12 grid text-center lg:grid-cols-2 lg:text-left">
       <div className="m-auto w-full max-w-lg space-y-8 lg:order-1 lg:space-y-10 lg:max-xl:ml-6">
-        <div className="text-3xl font-medium lg:text-5xl lg:font-normal">
-          The Leading Bay Area Remodeling Company
-        </div>
+        <h2 className="text-3xl font-medium lg:text-5xl lg:font-normal">
+          Home Remodeling in Northern Virginia
+        </h2>
         <p className="text-lg font-light opacity-70">
-          Our home renovation business is making waves in the Bay Area with our unique blend of creativity and
-          craftsmanship. From kitchen makeovers that leave taste buds tingling to bathroom remodels that feel
-          like a spa day at home.
+          We help Northern Virginia homeowners update kitchens, renovate bathrooms and make better use of
+          their space. Our projects range from built-in shelves and new flooring to whole-home remodels.
         </p>
         <Link href="/about" className={cn(buttonVariants(), "mt-10 font-light lg:text-lg")}>
           More About Us

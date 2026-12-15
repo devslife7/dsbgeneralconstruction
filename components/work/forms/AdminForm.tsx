@@ -1,34 +1,77 @@
 "use client"
-import { Button } from "@/components/ui/button"
-import { SubmitEvent } from "@/lib/validators/types"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { requestCode, verifyCode } from "@/actions/admin"
 
-type Props = {
-  password: string
-  setPassword: (e: string) => void
-  closeModal: () => void
-  handlePasswordSubmit: (e: SubmitEvent) => void
-}
-
-export default function AdminLoginForm({ password, setPassword, closeModal, handlePasswordSubmit }: Props) {
+export default function AdminForm() {
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const router = useRouter()
   return (
-    <form onSubmit={handlePasswordSubmit}>
-      <input
-        id="password"
-        type="password"
-        placeholder="password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm placeholder-slate-400 shadow-sm invalid:border-pink-500 invalid:text-pink-600 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 focus:invalid:border-pink-500 focus:invalid:ring-pink-500 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none"
-      />
-
-      <div className="mt-7 flex justify-end space-x-4">
-        <Button type="submit" variant="secondary">
-          Submit
-        </Button>
-        <Button onClick={closeModal} variant="destructive">
-          Cancel
-        </Button>
-      </div>
+    <form
+      className="fields space-y-5"
+      onSubmit={async e => {
+        e.preventDefault()
+        const value = String(new FormData(e.currentTarget).get("value"))
+        setBusy(true)
+        setError("")
+        try {
+          if (!sent) {
+            await requestCode(value)
+            setSent(true)
+          } else if (await verifyCode(value)) {
+            router.replace("/work")
+            router.refresh()
+          } else setError("Invalid or expired code. Try again or request a new one.")
+        } catch {
+          setError("Sign-in is unavailable. Try again later.")
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      {sent ? (
+        <>
+          <p role="status">
+            If your email is authorized, enter the eight-digit code in this browser within 10 minutes. Allow a
+            minute before requesting another.
+          </p>
+          <label>
+            One-time code
+            <input
+              key="code"
+              required
+              name="value"
+              inputMode="numeric"
+              pattern="[0-9]{8}"
+              autoComplete="one-time-code"
+            />
+          </label>
+        </>
+      ) : (
+        <label>
+          Admin email
+          <input key="email" required type="email" name="value" autoComplete="email" />
+        </label>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <button className="cta" disabled={busy}>
+        {busy ? "Please wait…" : sent ? "Verify code" : "Email a sign-in code"}
+      </button>
+      {sent && (
+        <button
+          className="ml-4 underline"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setSent(false)
+            setError("")
+          }}
+        >
+          Start over
+        </button>
+      )}
     </form>
   )
 }
