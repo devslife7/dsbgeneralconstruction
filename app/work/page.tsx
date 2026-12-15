@@ -18,7 +18,7 @@ export default async function Work() {
   const works = await portfolio(admin)
   const live = works.filter(w => w.published)
   return (
-    <section className="mx-auto mb-12 mt-5 max-w-6xl px-4 lg:mt-10 lg:px-8">
+    <section className="wrap mb-12 mt-5 lg:mt-10">
       <div className="mb-6 text-center lg:mb-8">
         <h1 className="heading">Our Work</h1>
         <p className="mt-2 hidden font-light text-gray-600 lg:block">
@@ -34,12 +34,12 @@ export default async function Work() {
         )}
       </div>
       {!live.length && <p className="py-12 text-center">New projects are coming soon.</p>}
-      <div className="flex flex-wrap justify-center gap-6">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {live.map(({ id, title, slug, description, files, ratingCount, ratingAvg }, i) => (
           <Link
             key={id}
             href={workPath({ id, slug })}
-            className="group w-full overflow-hidden rounded-lg bg-white shadow-sm transition-shadow hover:shadow-md focus-visible:shadow-md sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
+            className="group overflow-hidden rounded-lg bg-white shadow-sm transition-shadow hover:shadow-md focus-visible:shadow-md"
           >
             <div
               className={cn(
@@ -60,7 +60,7 @@ export default async function Work() {
                   <Image
                     src={files[0]}
                     alt=""
-                    sizes="(min-width:1152px) 347px, (min-width:1024px) calc((100vw - 112px) / 3), (min-width:640px) calc(50vw - 28px), calc(100vw - 32px)"
+                    sizes="(min-width:1400px) 316px, (min-width:1280px) calc(25vw - 34px), (min-width:1024px) calc((100vw - 112px) / 3), (min-width:640px) calc(50vw - 28px), calc(100vw - 32px)"
                     className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
                     fill
                     preload={i === 0}
