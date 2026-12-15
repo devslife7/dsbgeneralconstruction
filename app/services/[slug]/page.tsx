@@ -4,7 +4,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { StructuredData, breadcrumbs } from "@/components/StructuredData"
 import { servicePages, servicePath } from "@/lib/data/service-pages"
-import { absoluteUrl, areaServed, business, businessId, pageMeta, townList } from "@/lib/site"
+import ServiceAreas from "@/components/ServiceAreas"
+import { absoluteUrl, areaServed, business, businessId, pageMeta } from "@/lib/site"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -96,7 +97,7 @@ export default async function ServicePage(props: Props) {
       <section className="bg-custom-black px-6 py-10 text-white md:px-12">
         <h2 className="text-2xl font-semibold">Getting a free estimate</h2>
         <p className="mt-4 max-w-3xl leading-7">{service.estimate}</p>
-        <p className="mb-6 mt-3 leading-7">We serve {townList} in Northern Virginia.</p>
+        <ServiceAreas className="my-6 max-w-4xl text-neutral-300 md:grid-cols-[2fr_3fr] md:gap-8 [&_dt]:text-white" />
         <div className="flex flex-wrap items-center gap-5">
           <WhatsAppLink service={service.title} />
           <Link href="/contact#estimate" className="underline underline-offset-4">

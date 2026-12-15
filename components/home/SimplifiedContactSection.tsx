@@ -1,6 +1,7 @@
 import WhatsAppLink from "@/components/WhatsAppLink"
 import { Mail, MapPin, Phone } from "lucide-react"
-import { business, townList } from "@/lib/site"
+import ServiceAreas from "@/components/ServiceAreas"
+import { business } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import ContactForm from "./ContactForm"
 
@@ -54,9 +55,7 @@ export default function SimplifiedContactSection({
           <MapPin aria-hidden="true" className="size-6 text-primary lg:size-7" strokeWidth={1.75} />
           <div>
             <Subheading className="font-semibold lg:text-lg">Service Areas</Subheading>
-            <p className="max-w-sm text-base lg:text-lg">
-              {business.region}, including {townList}
-            </p>
+            <ServiceAreas className="mt-2 max-w-md [&_dt]:font-medium" />
           </div>
         </div>
       </div>

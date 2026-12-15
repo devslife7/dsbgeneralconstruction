@@ -11,10 +11,33 @@ const digits = phone.replace(/\D/g, "")
 
 const telephone = "+1" + digits.slice(-10)
 
+export const serviceAreas = [
+  {
+    region: "Northern Virginia",
+    state: "VA",
+    towns: ["Fairfax", "Alexandria", "Arlington", "Springfield", "Annandale"]
+  },
+  {
+    region: "Maryland",
+    state: "MD",
+    towns: [
+      "Fort Washington",
+      "National Harbor",
+      "Oxon Hill",
+      "Temple Hills",
+      "Camp Springs",
+      "Clinton",
+      "Accokeek",
+      "Waldorf",
+      "Silver Spring",
+      "Bethesda"
+    ]
+  }
+]
+
 export const business = {
   name: `${brand.initials} ${brand.descriptor}`,
-  region: "Northern Virginia",
-  towns: ["Fairfax", "Alexandria", "Arlington", "Springfield", "Annandale"],
+  region: new Intl.ListFormat("en-US").format(serviceAreas.map(area => area.region)),
   phone,
   telephone,
   whatsapp: "https://wa.me/" + telephone.slice(1),
@@ -22,7 +45,6 @@ export const business = {
   url: new URL(siteUrl || "https://" + domain).origin,
   instagram: instagram ? `https://www.instagram.com/${encodeURIComponent(instagram)}/` : undefined
 }
-export const townList = new Intl.ListFormat("en-US").format(business.towns)
 
 // On Vercel the custom domain can be set on previews too. Only launch production builds.
 const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -44,7 +66,7 @@ export const indexable =
   !process.env.DATABASE_URL?.includes("dsb_preview")
 
 export const absoluteUrl = (path: string) => new URL(path, business.url).href
-export const areaServed = [business.region, ...business.towns.map(city => city + ", VA")]
+export const areaServed = serviceAreas.flatMap(({ state, towns }) => towns.map(town => `${town}, ${state}`))
 export const businessId = absoluteUrl("/#business")
 
 export function pageMeta(

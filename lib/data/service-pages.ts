@@ -7,7 +7,7 @@ export const servicePages = [
     alt: "White kitchen cabinets and a wood island with pendant lights",
     summary: "Update cabinets, counters and lighting or rethink the layout of your entire kitchen.",
     description:
-      "Explore kitchen remodeling in Northern Virginia, from cabinet storage and island layouts to countertops, lighting and flooring. Get a free estimate.",
+      "Explore kitchen remodeling in Northern Virginia and Maryland, from cabinet storage and island layouts to countertops and lighting. Get a free estimate.",
     intro:
       "Where do groceries land when you come in? Can two people cook without blocking the sink? We use those everyday routines to plan your cabinets, counters and appliances.",
     heading: "Keep the footprint or change the layout?",
@@ -36,7 +36,7 @@ export const servicePages = [
     alt: "Freestanding tub beside a tiled shower and wall-mounted vanity",
     summary: "Refresh a half bath or plan a full renovation with new tile, a vanity and a tub or shower.",
     description:
-      "Plan a Northern Virginia bathroom renovation. Compare vanity, tile, tub and shower options and request a free estimate for your space.",
+      "Plan a bathroom renovation in Northern Virginia or Maryland. Compare vanity, tile, tub and shower options and request a free estimate for your space.",
     intro:
       "A busy hall bath may need more storage and a floor that’s easier to clean. In a primary bathroom, you might prefer a larger shower. We plan the renovation around who uses the room and how.",
     heading: "Decisions to make before choosing tile",
@@ -66,7 +66,7 @@ export const servicePages = [
     summary:
       "Coordinate flooring, built-in storage, trim and paint across one room or several connected spaces.",
     description:
-      "Plan interior remodeling in Northern Virginia with custom built-ins, finish carpentry, flooring and painting. Request a free home renovation estimate.",
+      "Plan interior remodeling in Northern Virginia and Maryland with custom built-ins, finish carpentry, flooring and painting. Request a free estimate.",
     intro:
       "An awkward alcove can become a bookcase. A change in flooring can bring adjoining rooms together. We combine carpentry, flooring and painting so the details work from one room to the next.",
     heading: "Plan a room at a time or connect several spaces",
@@ -95,7 +95,7 @@ export const servicePages = [
     alt: "Painter holding a brush beside a stepladder",
     summary: "Group small carpentry jobs, paint touch-ups and flooring repairs into one home repair request.",
     description:
-      "Need a handyman in Northern Virginia? Send CSB your list of small home repairs, from trim and shelving to floor repairs and paint touch-ups.",
+      "Need a handyman in Northern Virginia or Maryland? Send CSB your list of small home repairs, from trim and shelving to floor repairs and paint touch-ups.",
     intro:
       "If you need a shelf fitted, a section of trim replaced or a scuffed wall repainted, you can send us the whole list in one message. We’ll help you work out which tasks belong together.",
     heading: "What to include on your repair list",

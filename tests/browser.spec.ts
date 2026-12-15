@@ -302,11 +302,29 @@ test("owner login, edit, public review, moderation, contact and logout", async (
   }
 })
 
+test("service areas group Virginia and Maryland towns on the site and in the footer", async ({ page }) => {
+  for (const path of ["/", "/services", "/services/handyman", "/contact"]) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    for (const section of ["main", "footer"]) {
+      const areas = page.locator(`${section} dl`).filter({ hasText: "Maryland" })
+      await expect(areas.locator("dt")).toHaveText(["Northern Virginia", "Maryland"])
+      await expect(areas.locator("dd")).toContainText([/Fairfax.*Alexandria/, /Fort Washington.*Oxon Hill/])
+    }
+  }
+  await expect(page.getByRole("link", { name: "View service map" })).toHaveAttribute(
+    "href",
+    "/contact#service-area"
+  )
+  await expect(page.locator("iframe#service-area")).toHaveAttribute("title", /Northern Virginia and Maryland/)
+})
+
 test("service pages have distinct search titles, canonical links and WhatsApp estimate drafts", async ({
   page
 }) => {
   await page.goto("/")
-  await expect(page).toHaveTitle("Home Remodeling in Northern Virginia | CSB General Construction")
+  await expect(page).toHaveTitle(
+    "Home Remodeling in Northern Virginia and Maryland | CSB General Construction"
+  )
   await expect(page.locator("header").getByRole("link", { name: "Chat on WhatsApp" })).toHaveAttribute(
     "href",
     /^https:\/\/wa\.me\/15714588685\?text=/

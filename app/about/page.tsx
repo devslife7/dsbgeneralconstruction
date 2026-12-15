@@ -5,11 +5,11 @@ import AboutPage from "@/public/images/about-page.webp"
 import Link from "next/link"
 
 import { StructuredData, breadcrumbs } from "@/components/StructuredData"
-import { business, pageMeta, townList } from "@/lib/site"
+import { business, pageMeta } from "@/lib/site"
 export const metadata = pageMeta(
   "/about",
-  "About Our Northern Virginia Team",
-  "Meet CSB General Construction and learn how we plan home renovations and repairs with homeowners across Northern Virginia, from the first visit to scheduling.",
+  "About Our Team",
+  `Meet CSB General Construction and learn how we plan home renovations and repairs with homeowners in ${business.region}.`,
   "/images/about-page.webp",
   "Open kitchen with a dark island, wood cabinetry and pendant lighting"
 )
@@ -23,7 +23,8 @@ export default function About() {
           About {brand.initials} <br className="lg:hidden" /> {brand.descriptor}
         </h1>
         <p className="mx-auto max-w-3xl text-center font-light opacity-60 lg:text-lg lg:leading-relaxed">
-          {business.name} is a Northern Virginia general contractor serving {townList}. We handle{" "}
+          {business.name} is a general contractor serving Northern Virginia, Fort Washington and nearby
+          Maryland communities. We handle{" "}
           <Link href="/services" className="underline">
             home remodeling and repairs
           </Link>

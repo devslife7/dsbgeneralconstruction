@@ -3,12 +3,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { StructuredData, breadcrumbs } from "@/components/StructuredData"
 import { servicesData } from "@/lib/data/services"
-import { absoluteUrl, businessId, pageMeta, townList } from "@/lib/site"
+import ServiceAreas from "@/components/ServiceAreas"
+import { absoluteUrl, areaServed, business, businessId, pageMeta } from "@/lib/site"
 
 export const metadata = pageMeta(
   "/services",
-  "Remodeling & Handyman Services in Northern Virginia",
-  "Compare home remodeling, handyman repairs and outdoor construction services in Northern Virginia. Explore flooring, painting, carpentry, fencing and more.",
+  `Remodeling & Handyman Services in ${business.region}`,
+  `Explore home remodeling, handyman repairs and outdoor construction in ${business.region}, including Fort Washington, Oxon Hill and Clinton.`,
   "/images/kitchen-service-mobile.webp",
   "Kitchen with white cabinets and a wood island"
 )
@@ -28,6 +29,7 @@ export default function ServicesPage() {
                 "@type": "Service",
                 name: service.title,
                 description: service.summary,
+                areaServed,
                 provider: { "@id": businessId },
                 url: absoluteUrl(service.href)
               }
@@ -37,10 +39,11 @@ export default function ServicesPage() {
       />
       <div className="my-container text-center">
         <h1 className="heading mb-3">Remodeling &amp; Handyman Services</h1>
-        <p className="mx-auto max-w-2xl text-gray-600">
-          From a single repair to a whole-home renovation, we serve homeowners across Northern Virginia,
-          including {townList}.
+        <p className="mx-auto max-w-2xl text-pretty text-gray-600">
+          We help homeowners in {business.region} with everything from a single repair to a whole-home
+          renovation.
         </p>
+        <ServiceAreas className="mx-auto mt-5 max-w-4xl text-gray-600 md:grid-cols-[2fr_3fr] md:gap-8 [&_dt]:text-gray-800" />
       </div>
       <div id="remodeling" className="wrap grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {servicesData.map((service, idx) => {

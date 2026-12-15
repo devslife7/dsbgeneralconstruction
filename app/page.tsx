@@ -6,11 +6,11 @@ import Points from "@/components/home/Points"
 import Testimonials from "@/components/home/Testimonials"
 
 import { BusinessData } from "@/components/StructuredData"
-import { pageMeta } from "@/lib/site"
+import { business, pageMeta } from "@/lib/site"
 export const metadata = pageMeta(
   "/",
-  "Home Remodeling in Northern Virginia",
-  "Plan a kitchen or bathroom remodel, update your interiors or get handyman help in Northern Virginia. Contact CSB General Construction for a free estimate."
+  `Home Remodeling in ${business.region}`,
+  `Plan a kitchen or bathroom remodel or get handyman help in ${business.region}, including Fort Washington. Contact CSB for a free estimate.`
 )
 
 export default function Home() {

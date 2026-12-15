@@ -4,7 +4,8 @@ import { ArrowUp, LockKeyhole, Mail, MapPin, Phone } from "lucide-react"
 import Icon from "@/components/ui/site-icon"
 import { navigationLinks } from "@/lib/data/navigationLinks"
 import { servicesData } from "@/lib/data/services"
-import { business, townList } from "@/lib/site"
+import ServiceAreas from "@/components/ServiceAreas"
+import { business } from "@/lib/site"
 import BrandLink from "./BrandLink"
 
 const heading = "mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-primary"
@@ -21,7 +22,7 @@ export default function Footer() {
                 <BrandLink />
               </div>
               <p className="mt-4 max-w-[32ch] leading-relaxed">
-                Home remodeling and handyman services across {business.region}.
+                Home remodeling and handyman services in {business.region}.
               </p>
             </div>
             <WhatsAppLink className="mt-6 sm:max-lg:mt-0" />
@@ -72,8 +73,8 @@ export default function Footer() {
 
           <div className="flex flex-col sm:col-span-2 sm:flex-row sm:justify-between sm:gap-6 lg:col-span-1 lg:flex-col">
             <div className="sm:max-lg:pb-8">
-              <h2 className={heading}>Service area</h2>
-              <p className="max-w-[30ch] pt-1 leading-7">{townList}</p>
+              <h2 className={heading}>Service areas</h2>
+              <ServiceAreas className="max-w-sm [&_dt]:text-white" />
               <Link href="/contact#service-area" className={`${link} mt-2 font-medium text-white`}>
                 <MapPin className="text-primary" size={17} aria-hidden="true" />
                 View service map

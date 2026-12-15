@@ -28,8 +28,7 @@ export function BusinessData() {
           "@id": businessId,
           name: business.name,
           url: absoluteUrl("/"),
-          description:
-            "General contractor providing home remodeling and handyman services in Northern Virginia.",
+          description: `General contractor providing home remodeling and handyman services in ${business.region}.`,
           logo: absoluteUrl("/icons/mainLogo.png"),
           image: absoluteUrl("/images/hero-house.webp"),
           email: business.email,
