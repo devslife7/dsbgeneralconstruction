@@ -1,9 +1,11 @@
 import { isAdmin } from "@/lib/auth"
-import { portfolio, workPath } from "@/lib/portfolio"
+import { portfolio, publicProject, workPath } from "@/lib/portfolio"
+import { previewNotice, reviewPreview } from "@/lib/data/review-preview"
+import { StructuredData, breadcrumbs } from "@/components/StructuredData"
 import { business, pageMeta } from "@/lib/site"
 import { signOut } from "@/actions/admin"
 import AddWorkTrigger from "@/components/work/add-work-trigger"
-import { ArrowUpRight, Star } from "lucide-react"
+import { ArrowUpRight, ImageOff, Star } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { cn, isVideo } from "@/lib/utils"
@@ -16,14 +18,20 @@ export const metadata = pageMeta(
 export default async function Work() {
   const admin = await isAdmin()
   const works = await portfolio(admin)
-  const live = works.filter(w => w.published)
+  const live = works
+    .filter(w => (admin ? w.published : publicProject(w)))
+    .map(work => ({ ...work, ...reviewPreview(work) }))
   return (
     <section className="wrap mb-12 mt-5 lg:mt-10">
+      <StructuredData nodes={[breadcrumbs(["Our Work", "/work"])]} />
       <div className="mb-6 text-center lg:mb-8">
         <h1 className="heading">Our Work</h1>
-        <p className="mt-2 hidden font-light text-gray-600 lg:block">
-          You’re invited to browse a selection of recently completed projects below.
+        <p className="mt-2 font-light text-gray-600">
+          Explore our remodeling and home improvement projects in Northern Virginia.
         </p>
+        {live.some(work => work.previewReviews) && (
+          <p className="mt-2 text-sm text-gray-600">{previewNotice}</p>
+        )}
         {admin && (
           <div className="mt-4 flex items-center justify-center gap-5">
             <AddWorkTrigger />
@@ -33,7 +41,15 @@ export default async function Work() {
           </div>
         )}
       </div>
-      {!live.length && <p className="py-12 text-center">New projects are coming soon.</p>}
+      {!live.length && (
+        <p className="py-12 text-center">
+          New projects are coming soon.{" "}
+          <Link className="underline" href="/services">
+            Explore our remodeling and repair services
+          </Link>
+          .
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {live.map(({ id, title, slug, description, files, ratingCount, ratingAvg }, i) => (
           <Link
@@ -59,7 +75,7 @@ export default async function Work() {
                 ) : (
                   <Image
                     src={files[0]}
-                    alt=""
+                    alt={title}
                     sizes="(min-width:1400px) 316px, (min-width:1280px) calc(25vw - 34px), (min-width:1024px) calc((100vw - 112px) / 3), (min-width:640px) calc(50vw - 28px), calc(100vw - 32px)"
                     className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
                     fill
@@ -90,12 +106,33 @@ export default async function Work() {
           {works
             .filter(w => !w.published)
             .map(w => (
-              <Link className="block border-t py-4" href={workPath(w)} key={w.id}>
-                {w.title} · #{w.id}
+              <Link className="flex items-center gap-4 border-t py-4" href={workPath(w)} key={w.id}>
+                <PrivatePreview files={w.files} />
+                <span className="min-w-0 break-words">
+                  {w.title} · #{w.id}
+                </span>
               </Link>
             ))}
         </section>
       )}
     </section>
+  )
+}
+
+function PrivatePreview({ files }: { files: string[] }) {
+  const photo = files.find(src => !isVideo(src))
+  return (
+    <span
+      aria-hidden="true"
+      className="relative grid aspect-[4/3] w-20 shrink-0 place-items-center overflow-hidden rounded-md bg-gray-200"
+    >
+      {photo ? (
+        <Image src={photo} alt="" fill sizes="80px" className="object-cover" />
+      ) : files[0] ? (
+        <video src={files[0]} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+      ) : (
+        <ImageOff size={20} className="text-gray-500" />
+      )}
+    </span>
   )
 }

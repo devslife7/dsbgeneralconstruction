@@ -1,6 +1,6 @@
 import "server-only"
 import { cache } from "react"
-import { ready } from "./site"
+import { indexable, isSample, ready } from "./site"
 import fallback from "./data/projects.json"
 import { prisma } from "./db"
 import { idSchema } from "./validators/review"
@@ -24,6 +24,10 @@ function withSupportedFiles<T extends Work>(work: T): T {
 }
 
 export const workPath = (work: Pick<Work, "slug" | "id">) => "/work/" + (work.slug ?? work.id)
+
+export function publicProject(work: Work) {
+  return work.published && (!indexable || !isSample(work))
+}
 
 const offline = fallback.map((p, i) => ({
   ...p,

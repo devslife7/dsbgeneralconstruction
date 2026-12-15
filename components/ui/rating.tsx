@@ -50,9 +50,11 @@ export default function Rating({ ratingCount, ratingAvg, onRate }: RatingProps) 
           )
         })}
       </div>
-      <span className="ml-2">
-        {ratingAvg}({ratingCount})
-      </span>
+      {ratingCount > 0 && (
+        <span className="ml-2">
+          {ratingAvg}({ratingCount})
+        </span>
+      )}
     </div>
   )
 }
