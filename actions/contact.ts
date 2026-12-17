@@ -15,7 +15,10 @@ export async function sendContactEmail(data: unknown, token?: unknown) {
       return { success: false, message: "Please try again in 10 minutes." }
     const { subject, ...body } = await contactEmail(parsed.data)
     await mailOwner(subject, body, parsed.data.email)
-    return { success: true, message: "Thank you. We received your project inquiry." }
+    return {
+      success: true,
+      message: "We received your estimate request. We’ll review your project details and follow up by email."
+    }
   } catch {
     return { success: false, message: "We couldn’t send your message. Please try again later." }
   }

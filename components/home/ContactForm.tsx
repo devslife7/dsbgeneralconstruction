@@ -1,5 +1,5 @@
 "use client"
-import { Send } from "lucide-react"
+import { CircleCheck, Send } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRef, useState } from "react"
@@ -27,33 +27,58 @@ export default function ContactForm() {
     register,
     handleSubmit,
     reset,
+    setFocus,
     formState: { errors, isSubmitting }
   } = useForm<ContactFormTypes>({ resolver: zodResolver(ContactFormSchema) })
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState<{ success: boolean; message: string } | null>(null)
   const [token, setToken] = useState("")
   const verification = useRef<{ reset: () => void }>(null)
+
+  async function submitInquiry(values: ContactFormTypes) {
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token) {
+      setStatus({ success: false, message: "Please complete the verification before sending." })
+      return
+    }
+    setStatus(null)
+    const result = await sendContactEmail(values, token).catch(() => ({
+      success: false,
+      message: "Unable to send. Please try again later."
+    }))
+    setStatus(result)
+    setToken("")
+    // Failed submissions need a fresh token. Success unmounts the widget.
+    if (result.success) reset()
+    else verification.current?.reset()
+  }
+
+  if (status?.success) {
+    return (
+      <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-8 text-center sm:p-10">
+        <div role="status" tabIndex={-1} ref={element => element?.focus()}>
+          <CircleCheck
+            aria-hidden="true"
+            className="mx-auto mb-3 size-12 text-emerald-700"
+            strokeWidth={1.75}
+          />
+          <p className="text-xl font-semibold text-gray-800 sm:text-2xl">Thanks for reaching out!</p>
+          <p className="mx-auto mt-2 max-w-md text-gray-700">{status.message}</p>
+        </div>
+        <button
+          type="button"
+          className="mt-4 min-h-11 font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950"
+          onClick={() => {
+            setStatus(null)
+            requestAnimationFrame(() => setFocus("name"))
+          }}
+        >
+          Send another message
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit(async values => {
-        if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token) {
-          setStatus("Please complete the verification before sending.")
-          return
-        }
-        setStatus("")
-        try {
-          const result = await sendContactEmail(values, token)
-          setStatus(result.message)
-          if (result.success) reset()
-        } catch {
-          setStatus("Unable to send. Please try again later.")
-        } finally {
-          // A token can only be used once, even if delivery fails.
-          setToken("")
-          verification.current?.reset()
-        }
-      })}
-    >
+    <form noValidate onSubmit={event => handleSubmit(submitInquiry)(event)}>
       <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2 xl:gap-x-6 xl:gap-y-3" disabled={isSubmitting}>
         {fields.map(({ name, label, placeholder, type }) => {
           const error = errors[name]
@@ -102,8 +127,8 @@ export default function ContactForm() {
         <Send aria-hidden="true" className="size-6" strokeWidth={1.75} />
         {isSubmitting ? "Sending…" : "Send Message"}
       </Button>
-      <p role="status" className="mt-3 empty:hidden">
-        {status}
+      <p role="status" className="mt-3 text-destructive empty:hidden">
+        {status?.message}
       </p>
     </form>
   )
