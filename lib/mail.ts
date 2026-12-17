@@ -16,13 +16,16 @@ type MailBody = { text: string; html?: string; attachments?: Attachment[] }
 
 export async function mailOwner(subject: string, body: MailBody, replyTo: string) {
   const from = process.env.CONTACT_FROM_EMAIL || process.env.RESEND_FROM_EMAIL
-  return sendMail(mailbox.parse(process.env.CONTACT_EMAIL), subject, body, replyTo, from)
+  const owner = mailbox.parse(process.env.CONTACT_EMAIL)
+  const copy = mailbox.safeParse(process.env.CONTACT_BCC_EMAIL)
+  const bcc = copy.success && copy.data !== owner ? copy.data : undefined
+  return sendMail(owner, subject, { ...body, bcc }, replyTo, from)
 }
 
 export async function sendMail(
   to: string,
   subject: string,
-  body: MailBody,
+  body: MailBody & { bcc?: string },
   replyTo?: string,
   from = process.env.RESEND_FROM_EMAIL
 ) {

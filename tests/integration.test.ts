@@ -160,6 +160,7 @@ it("only sends a contact inquiry after Turnstile accepts its token", async () =>
   vi.stubGlobal("fetch", verify)
   vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret")
   vi.stubEnv("TURNSTILE_HOSTNAMES", "example.org")
+  vi.stubEnv("CONTACT_BCC_EMAIL", "copy@dsb.example")
   send.mockReset().mockResolvedValue({ data: { id: "fake" } })
   try {
     expect((await sendContactEmail(details)).success).toBe(false)
@@ -170,6 +171,11 @@ it("only sends a contact inquiry after Turnstile accepts its token", async () =>
     expect((await sendContactEmail(details, "fresh")).success).toBe(false)
     expect(limit).toHaveBeenCalledOnce()
     expect(send).toHaveBeenCalledOnce()
+    expect(send.mock.calls[0][0]).toMatchObject({
+      to: "owner@dsb.example",
+      bcc: "copy@dsb.example",
+      replyTo: details.email
+    })
   } finally {
     limit.mockRestore()
     send.mockReset()
@@ -206,11 +212,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
   }
   it("delivers codes separately and revokes access when an admin is removed", async () => {
     vi.stubEnv("ADMIN_EMAILS", additional)
+    vi.stubEnv("CONTACT_BCC_EMAIL", "copy@dsb.example")
     try {
       const ownerCode = await issue()
       const ownerChallenge = jar.get(challengeCookie)!
       await requestCode(` ${additional.toUpperCase()} `)
       expect(send.mock.calls.map(([mail]) => mail.to)).toEqual([owner, additional])
+      for (const [mail] of send.mock.calls) expect(mail.bcc).toBeUndefined()
       const code = send.mock.calls[1][0].text.match(/\b\d{6}\b/)[0]
       vi.stubEnv("ADMIN_EMAILS", "")
       expect(await verifyCode(code)).toBe(false)
@@ -278,6 +286,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
     expect(await verifyCode(code)).toBe(false)
   })
   it("delivers verified HTML and text to the owner only and handles provider rejection", async () => {
+    vi.stubEnv("CONTACT_BCC_EMAIL", "")
     const details = { name: "Alex", email: "alex@example.org", message: "Estimate for <b>kitchen</b>" }
     vi.stubEnv("TURNSTILE_SECRET_KEY", "secret")
     vi.stubEnv("TURNSTILE_HOSTNAMES", "csbgeneralconstruction.com")
@@ -297,6 +306,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
         replyTo: details.email,
         text: expect.stringContaining(details.message)
       })
+      expect(send.mock.calls[0][0].bcc).toBeUndefined()
       expect(send.mock.calls[0][0].html).toContain("&lt;b&gt;kitchen&lt;/b&gt;")
       expect(send.mock.calls[0][0].attachments[0].contentId).toBe("csb-header")
       verify.mockResolvedValueOnce(Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] }))

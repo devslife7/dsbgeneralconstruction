@@ -22,7 +22,7 @@ The sample setup has already run. On an empty test environment, run `npm run sam
 
 ## Admin access
 
-Open `/admin` and enter the owner address in `CONTACT_EMAIL` or an address listed in `ADMIN_EMAILS`. Only the owner receives project inquiries. Each admin receives their own six-digit code that expires in ten minutes and works in the requesting browser. Five incorrect guesses invalidate the challenge. Wait a minute between requests. The session expires 14 days after sign-in. **Sign out** ends it immediately, and a new sign-in replaces the previous session for that address.
+Open `/admin` and enter the owner address in `CONTACT_EMAIL` or an address listed in `ADMIN_EMAILS`. Adding an admin does not change who receives project inquiries. Each admin receives their own six-digit code that expires in ten minutes and works in the requesting browser. Five incorrect guesses invalidate the challenge. Wait a minute between requests. The session expires 14 days after sign-in. **Sign out** ends it immediately, and a new sign-in replaces the previous session for that address.
 
 All admins can add, edit, hide or delete projects in `/work` and remove reviews on project pages. Hiding a project removes its listing and public page. Bundled photos and Vercel Blob files have public URLs. Hiding a listing does not revoke those URLs. Homepage and service images are selected separately in the source. Deleting a project also deletes its reviews and files uploaded through the app under `uploads/`. Bundled images and reusable sample drawings remain available.
 
@@ -44,7 +44,7 @@ To customize the shared form, edit `components/work/forms/ReviewForm.tsx`. The p
 
 The home and contact pages share one managed Cloudflare Turnstile widget. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` before building and store `TURNSTILE_SECRET_KEY` as a sensitive server variable. Set `TURNSTILE_HOSTNAMES` to the comma-separated list of approved frontend hosts for that deployment. Production uses `csbgeneralconstruction.com,www.csbgeneralconstruction.com`. Each request requires a fresh token with the `contact` action and a matching hostname. Missing credentials block delivery. The isolated browser test uses a local test inbox.
 
-Set `CONTACT_FROM_EMAIL` to the verified CSB sender on mail.csbgeneralconstruction.com. The owner in `CONTACT_EMAIL` receives the inquiry. Reply goes to the visitor. The sender defaults to `RESEND_FROM_EMAIL` if no separate address is configured. Keep the Resend DKIM and return-path records and the mail subdomain’s DMARC record in Vercel DNS.
+Set `CONTACT_FROM_EMAIL` to the verified CSB sender on mail.csbgeneralconstruction.com. The owner in `CONTACT_EMAIL` receives the inquiry. Set `CONTACT_BCC_EMAIL` to send a blind copy of each inquiry to one additional address. This setting has no effect on sign-in emails. Reply goes to the visitor. The sender defaults to `RESEND_FROM_EMAIL` if no separate address is configured. Keep the Resend DKIM and return-path records and the mail subdomain’s DMARC record in Vercel DNS.
 
 ## Deployment checklist
 
