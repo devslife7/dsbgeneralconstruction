@@ -23,7 +23,7 @@ export default function SimplifiedContactSection({
       )}
     >
       <div className="min-w-0">
-        <Title className="text-2xl font-semibold sm:text-3xl xl:text-4xl">
+        <Title className="text-2xl font-semibold text-gray-800 sm:text-3xl xl:text-4xl">
           {page ? (
             "Free Remodeling & Repair Estimates"
           ) : (
@@ -54,14 +54,14 @@ export default function SimplifiedContactSection({
           </p>
           <MapPin aria-hidden="true" className="size-6 text-primary lg:size-7" strokeWidth={1.75} />
           <div>
-            <Subheading className="font-semibold lg:text-lg">Service Areas</Subheading>
+            <Subheading className="font-semibold text-gray-800 lg:text-lg">Service Areas</Subheading>
             <ServiceAreas className="mt-2 max-w-md [&_dt]:font-medium" />
           </div>
         </div>
       </div>
 
       <div id={page ? "estimate" : undefined} className="min-w-0 scroll-mt-5">
-        <Subheading className="mb-3 text-xl font-semibold sm:text-2xl xl:text-3xl">
+        <Subheading className="mb-3 text-xl font-semibold text-gray-800 sm:text-2xl xl:text-3xl">
           Request an estimate by email
         </Subheading>
         <ContactForm />
