@@ -40,6 +40,12 @@ After signing in, open **Gallery**. Choose **Add photos** to upload images to a 
 
 To customize the shared form, edit `components/work/forms/ReviewForm.tsx`. The project page passes the project ID through `components/work/review-list.tsx`. Keep field constraints in sync with `lib/validators/review.ts`. The `addReview` action in `actions/review.ts` validates the submission, checks that the project is published, saves the review and updates the rating.
 
+## Contact inquiries
+
+The home and contact pages share one managed Cloudflare Turnstile widget. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` before building and store `TURNSTILE_SECRET_KEY` as a sensitive server variable. Set `TURNSTILE_HOSTNAMES` to the comma-separated list of approved frontend hosts for that deployment. Production uses `csbgeneralconstruction.com,www.csbgeneralconstruction.com`. Each request requires a fresh token with the `contact` action and a matching hostname. Missing credentials block delivery. The isolated browser test uses a local test inbox.
+
+Set `CONTACT_FROM_EMAIL` to the verified CSB sender on mail.csbgeneralconstruction.com. The owner in `CONTACT_EMAIL` receives the inquiry. Reply goes to the visitor. The sender defaults to `RESEND_FROM_EMAIL` if no separate address is configured. Keep the Resend DKIM and return-path records and the mail subdomain’s DMARC record in Vercel DNS.
+
 ## Deployment checklist
 
 1. Back up the target database and inspect `prisma/migrations`. The portfolio migration keeps prior projects and reviews, marks existing entries private and creates the admin and rate-limit tables. No real projects or example data are inserted. Check any existing migrations on the target before running `npm run db:deploy`. Review old entries before publishing them again.

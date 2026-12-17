@@ -19,6 +19,9 @@ import {
 import { gallery } from "@/lib/gallery"
 import { authorizeUpload } from "@/actions/blob"
 import { sendContactEmail } from "@/actions/contact"
+import { verifyContactToken } from "@/lib/turnstile"
+import { contactEmail } from "@/lib/contact-email"
+import * as auth from "@/lib/auth"
 import { isAdmin, challengeCookie, sessionCookie } from "@/lib/auth"
 import { objectKey } from "@/lib/storage"
 import { project, portfolio } from "@/lib/portfolio"
@@ -30,6 +33,7 @@ vi.mock("react", () => ({ cache: (fn: unknown) => fn }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-vercel-forwarded-for": "192.0.2.1" }),
   cookies: () => ({
     get: (name: string) => ({ value: jar.get(name) }),
     set: (key: string, value: string) => jar.set(key, value),
@@ -92,6 +96,88 @@ it("includes the same selectable sign-in code and expiry in HTML and plain text"
     expect(image.content.length).toBeGreaterThan(0)
   }
 })
+it("escapes customer input and formats the phone and message for email", async () => {
+  const { html, text, subject } = await contactEmail({
+    name: "Taylor & Jo\r\nSmith",
+    email: "tay+jo@example.org",
+    message: "New <kitchen>\nSecond line",
+    phone: "(571) 555-0101"
+  })
+  expect(subject).toBe("New project inquiry from Taylor & Jo Smith")
+  expect(html).toContain("Taylor &amp; Jo")
+  expect(html).toContain("New &lt;kitchen&gt;<br>Second line")
+  expect(html).toContain("tel:5715550101")
+  expect(html).toContain("mailto:tay%2Bjo@example.org")
+  expect(text).toContain("Phone: (571) 555-0101")
+})
+
+it("requires a fresh contact token for an approved hostname and fails closed on Vercel", async () => {
+  const verify = vi.fn()
+  vi.stubGlobal("fetch", verify)
+  vi.stubEnv("VERCEL", "1")
+  vi.stubEnv("TURNSTILE_SECRET_KEY", "")
+  try {
+    expect(await verifyContactToken("missing-config")).toBe(false)
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret")
+    vi.stubEnv("TURNSTILE_HOSTNAMES", "")
+    expect(await verifyContactToken("missing-hosts")).toBe(false)
+    vi.stubEnv("TURNSTILE_HOSTNAMES", "csbgeneralconstruction.com, www.csbgeneralconstruction.com")
+    expect(await verifyContactToken("")).toBe(false)
+    expect(await verifyContactToken("a".repeat(2049))).toBe(false)
+    expect(verify).not.toHaveBeenCalled()
+    verify.mockRejectedValueOnce(new Error("timeout"))
+    expect(await verifyContactToken("timeout")).toBe(false)
+    verify.mockResolvedValueOnce(new Response("unavailable", { status: 503 }))
+    expect(await verifyContactToken("unavailable")).toBe(false)
+    verify.mockResolvedValueOnce(new Response("not json"))
+    expect(await verifyContactToken("malformed")).toBe(false)
+    const valid = { success: true, hostname: "www.csbgeneralconstruction.com", action: "contact" }
+    for (const result of [
+      { ...valid, hostname: "example.org" },
+      { ...valid, action: "login" },
+      { success: false }
+    ]) {
+      verify.mockResolvedValueOnce(Response.json(result))
+      expect(await verifyContactToken("invalid")).toBe(false)
+    }
+    verify.mockResolvedValueOnce(Response.json(valid))
+    expect(await verifyContactToken("fresh")).toBe(true)
+    expect(verify.mock.calls.at(-1)?.[1].body.get("response")).toBe("fresh")
+    expect(verify.mock.calls.at(-1)?.[1].body.get("remoteip")).toBe("192.0.2.1")
+  } finally {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
+
+it("only sends a contact inquiry after Turnstile accepts its token", async () => {
+  const details = { name: "Alex", email: "alex@example.org", message: "Kitchen estimate" }
+  const limit = vi.spyOn(auth, "withinLimit").mockResolvedValue(true)
+  const verify = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ success: true, hostname: "example.org", action: "contact" }))
+    .mockResolvedValueOnce(Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] }))
+  vi.stubGlobal("fetch", verify)
+  vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret")
+  vi.stubEnv("TURNSTILE_HOSTNAMES", "example.org")
+  send.mockReset().mockResolvedValue({ data: { id: "fake" } })
+  try {
+    expect((await sendContactEmail(details)).success).toBe(false)
+    expect(verify).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
+    expect((await sendContactEmail(details, "fresh")).success).toBe(true)
+    expect(verify.mock.calls[0][1].body.get("response")).toBe("fresh")
+    expect((await sendContactEmail(details, "fresh")).success).toBe(false)
+    expect(limit).toHaveBeenCalledOnce()
+    expect(send).toHaveBeenCalledOnce()
+  } finally {
+    limit.mockRestore()
+    send.mockReset()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
+
 describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
   const owner = "owner@dsb.example"
   const additional = "admin@dsb.example"
@@ -191,18 +277,40 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("isolated PostgreSQL", () => {
     await prisma.adminLogin.update({ where: { email: owner }, data: { requestedAt: new Date(0) } })
     expect(await verifyCode(code)).toBe(false)
   })
-  it("delivers plain text only to the configured owner and handles provider rejection", async () => {
+  it("delivers verified HTML and text to the owner only and handles provider rejection", async () => {
     const details = { name: "Alex", email: "alex@example.org", message: "Estimate for <b>kitchen</b>" }
-    expect((await sendContactEmail(details)).success).toBe(true)
-    expect(send.mock.calls[0][0]).toMatchObject({
-      to: owner,
-      replyTo: details.email,
-      text: expect.stringContaining(details.message)
-    })
-    expect(send.mock.calls[0][0].html).toBeUndefined()
-    expect(send.mock.calls[0][0].attachments).toBeUndefined()
-    send.mockResolvedValueOnce({ error: { message: "failed" } })
-    expect((await sendContactEmail(details)).success).toBe(false)
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret")
+    vi.stubEnv("TURNSTILE_HOSTNAMES", "csbgeneralconstruction.com")
+    vi.stubEnv("CONTACT_FROM_EMAIL", "CSB <inquiries@dsb.example>")
+    const verify = vi.fn(async () =>
+      Response.json({ success: true, hostname: "csbgeneralconstruction.com", action: "contact" })
+    )
+    vi.stubGlobal("fetch", verify)
+    try {
+      expect((await sendContactEmail(details)).success).toBe(false)
+      expect(send).not.toHaveBeenCalled()
+      expect(await prisma.submissionLimit.count()).toBe(0)
+      expect((await sendContactEmail(details, "verified")).success).toBe(true)
+      expect(send.mock.calls[0][0]).toMatchObject({
+        to: owner,
+        from: "CSB <inquiries@dsb.example>",
+        replyTo: details.email,
+        text: expect.stringContaining(details.message)
+      })
+      expect(send.mock.calls[0][0].html).toContain("&lt;b&gt;kitchen&lt;/b&gt;")
+      expect(send.mock.calls[0][0].attachments[0].contentId).toBe("csb-header")
+      verify.mockResolvedValueOnce(Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] }))
+      expect((await sendContactEmail(details, "verified")).success).toBe(false)
+      expect(send).toHaveBeenCalledOnce()
+      expect(await prisma.submissionLimit.findUnique({ where: { key: "contact" } })).toMatchObject({
+        count: 1
+      })
+      send.mockResolvedValueOnce({ error: { message: "failed" } })
+      expect((await sendContactEmail(details, "another")).success).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
   })
   it("keeps gallery visibility separate from project media and follows publication order", async () => {
     expect(await verifyCode(await issue())).toBe(true)

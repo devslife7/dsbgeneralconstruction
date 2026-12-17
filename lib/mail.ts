@@ -14,12 +14,18 @@ export function adminEmails() {
 
 type MailBody = { text: string; html?: string; attachments?: Attachment[] }
 
-export async function mailOwner(subject: string, body: string, replyTo: string) {
-  return sendMail(mailbox.parse(process.env.CONTACT_EMAIL), subject, { text: body }, replyTo)
+export async function mailOwner(subject: string, body: MailBody, replyTo: string) {
+  const from = process.env.CONTACT_FROM_EMAIL || process.env.RESEND_FROM_EMAIL
+  return sendMail(mailbox.parse(process.env.CONTACT_EMAIL), subject, body, replyTo, from)
 }
 
-export async function sendMail(to: string, subject: string, body: MailBody, replyTo?: string) {
-  const from = process.env.RESEND_FROM_EMAIL
+export async function sendMail(
+  to: string,
+  subject: string,
+  body: MailBody,
+  replyTo?: string,
+  from = process.env.RESEND_FROM_EMAIL
+) {
   const key = process.env.RESEND_API_KEY
   if (!to || !from || !key) throw Error("Email is not configured")
   const { data, error } = await new Resend(key).emails.send({ ...body, from, to, subject, replyTo })

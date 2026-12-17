@@ -2,12 +2,13 @@
 import { Send } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { ContactFormSchema, ContactFormTypes } from "@/lib/validators/contact"
 import { sendContactEmail } from "@/actions/contact"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import Button from "@/components/ui/my-button"
+import ContactVerification from "./ContactVerification"
 
 const fields = [
   { name: "name", label: "Name", type: "text", placeholder: "Your full name" },
@@ -29,17 +30,27 @@ export default function ContactForm() {
     formState: { errors, isSubmitting }
   } = useForm<ContactFormTypes>({ resolver: zodResolver(ContactFormSchema) })
   const [status, setStatus] = useState("")
+  const [token, setToken] = useState("")
+  const verification = useRef<{ reset: () => void }>(null)
   return (
     <form
       noValidate
       onSubmit={handleSubmit(async values => {
+        if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token) {
+          setStatus("Please complete the verification before sending.")
+          return
+        }
         setStatus("")
         try {
-          const result = await sendContactEmail(values)
+          const result = await sendContactEmail(values, token)
           setStatus(result.message)
           if (result.success) reset()
         } catch {
           setStatus("Unable to send. Please try again later.")
+        } finally {
+          // A token can only be used once, even if delivery fails.
+          setToken("")
+          verification.current?.reset()
         }
       })}
     >
@@ -81,6 +92,7 @@ export default function ContactForm() {
           )
         })}
       </fieldset>
+      <ContactVerification ref={verification} onToken={setToken} />
       <Button
         type="submit"
         responsive
