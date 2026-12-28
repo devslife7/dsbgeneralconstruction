@@ -50,20 +50,37 @@ test("project stars preview a rating and open a review ready for a name", async 
 test("public navigation, metadata, mobile gallery and contact validation", async ({ page }) => {
   const errors: string[] = []
   page.on("pageerror", error => errors.push(error.message))
+  const hero = page.locator("section[aria-labelledby='hero-title']")
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 })
     await page.goto("/")
     await expect(page.locator("h1")).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    const estimate = hero.getByRole("link", { name: /free estimate/i })
+    await expect(estimate).toBeVisible()
+    const phone = (await page.locator("#contact a[href^='tel:']").innerText()).trim()
+    await expect(estimate).toContainText(phone)
+    if (width < 1024) {
+      const url = new URL((await estimate.getAttribute("href"))!)
+      const telephone = await page.locator("#contact a[href^='tel:']").getAttribute("href")
+      expect(url.origin + url.pathname).toBe("https://wa.me/" + telephone!.replace(/\D/g, ""))
+      expect(url.searchParams.get("text")).toBe("Hi CSB, I'd like a free estimate for my project.")
+    }
   }
-  await expect(page.getByRole("heading", { name: "Exceptional Home Remodeling & Renovations" })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Explore Gallery" })).toHaveAttribute("href", "/gallery")
-  await expect(page.getByRole("heading", { name: "Our Services Include" })).toBeVisible()
-  await page.getByRole("button", { name: "Send Message" }).click()
+  await expect(page.getByRole("heading", { name: /Build better\.\s*Live stronger\./i })).toBeVisible()
+  await expect(page.getByRole("link", { name: "View our work", exact: true })).toHaveAttribute("href", "/work")
+  await hero.getByRole("link", { name: /Get a free estimate/ }).click()
+  await expect(page).toHaveURL(/#contact$/)
+  await expect(page.locator("#contact")).toBeInViewport()
+  await page.getByRole("link", { name: /Meet the team.*About CSB/ }).click()
+  await expect(page.locator("#about-csb")).toBeInViewport()
+  await expect(page.getByRole("heading", { name: "Our services", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Request an estimate" }).click()
   await expect(page.locator("form").getByRole("alert")).toHaveCount(3)
   await expect(page.getByRole("textbox", { name: "Phone (optional)" })).not.toHaveAttribute("required")
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole("link", { name: "Explore Gallery" }).click()
+  await page.getByRole("button", { name: "Open menu" }).click()
+  await page.locator("header").getByRole("link", { name: "Gallery", exact: true }).click()
   await expect(page).toHaveURL(/\/gallery$/)
   await expect(page.getByRole("button", { name: /Edit gallery|Add photos/ })).toHaveCount(0)
   await page.getByRole("button", { name: /Enlarge Sample · Kitchen cabinetry, photo 1/ }).click()
@@ -290,16 +307,16 @@ test("owner login, edit, public review, moderation, contact and logout", async (
     await page.goto("/")
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Local user")
     await page.getByRole("textbox", { name: "Email", exact: true }).fill("alex@example.org")
-    await page.getByRole("textbox", { name: "Message", exact: true }).fill("Renovate kitchen cabinets")
-    await page.getByRole("button", { name: "Send Message" }).click()
+    await page.getByRole("textbox", { name: "Project details", exact: true }).fill("Renovate kitchen cabinets")
+    await page.getByRole("button", { name: "Request an estimate" }).click()
     const confirmation = page.getByRole("status").filter({ hasText: "Thanks for reaching out!" })
     await expect(confirmation).toBeFocused()
     await expect(confirmation).toContainText("We received your estimate request.")
     await expect(confirmation).toContainText("follow up by email")
-    await expect(page.getByRole("button", { name: "Send Message" })).toBeHidden()
+    await expect(page.getByRole("button", { name: "Request an estimate" })).toBeHidden()
     await page.getByRole("button", { name: "Send another message" }).click()
     await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeFocused()
-    await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveValue("")
+    await expect(page.getByRole("textbox", { name: "Project details", exact: true })).toHaveValue("")
     expect(inbox[1].text).toContain("Renovate kitchen cabinets")
   } finally {
     server.close()
@@ -314,15 +331,22 @@ test("service areas group Virginia and Maryland towns on the site and in the foo
     await page.goto(path, { waitUntil: "domcontentloaded" })
     for (const section of ["main", "footer"]) {
       const areas = page.locator(`${section} dl`).filter({ hasText: "Maryland" })
-      await expect(areas.locator("dt")).toHaveText(["Northern Virginia", "Maryland"])
-      await expect(areas.locator("dd")).toContainText([/Fairfax.*Alexandria/, /Fort Washington.*Oxon Hill/])
+      await expect(areas.locator("dt")).toHaveText(["Northern Virginia", "Maryland", "Washington, DC"])
+      await expect(areas.locator("dd")).toContainText([
+        /Fairfax.*Alexandria/,
+        /Fort Washington.*Oxon Hill/,
+        "Citywide"
+      ])
     }
   }
   await expect(page.getByRole("link", { name: "View service map" })).toHaveAttribute(
     "href",
     "/contact#service-area"
   )
-  await expect(page.locator("iframe#service-area")).toHaveAttribute("title", /Northern Virginia and Maryland/)
+  await expect(page.locator("iframe#service-area")).toHaveAttribute(
+    "title",
+    /Northern Virginia, Maryland, and Washington, DC/
+  )
 })
 
 test("service pages have distinct search titles, canonical links and WhatsApp estimate drafts", async ({
@@ -330,15 +354,21 @@ test("service pages have distinct search titles, canonical links and WhatsApp es
 }) => {
   await page.goto("/")
   await expect(page).toHaveTitle(
-    "Home Remodeling in Northern Virginia and Maryland | CSB General Construction"
+    "Home Remodeling & Commercial Construction in Northern Virginia, Maryland, and Washington, DC | CSB General Construction"
   )
   await expect(page.locator("header").getByRole("link", { name: "Chat on WhatsApp" })).toHaveAttribute(
     "href",
-    /^https:\/\/wa\.me\/15714588685\?text=/
+    /^https:\/\/wa\.me\/15715714201\?text=/
   )
-  await expect(page.locator("#contact a[href^='tel:']")).toHaveAttribute("href", "tel:+15714588685")
+  await expect(page.locator("#contact a[href^='tel:']")).toHaveAttribute("href", "tel:+15715714201")
   await page.setViewportSize({ width: 320, height: 800 })
-  for (const slug of ["kitchen-remodeling", "bathroom-remodeling", "interior-remodeling", "handyman"]) {
+  for (const slug of [
+    "kitchen-remodeling",
+    "bathroom-remodeling",
+    "interior-remodeling",
+    "commercial-construction",
+    "handyman"
+  ]) {
     const path = "/services/" + slug
     await page.goto(path)
     const heading = await page.locator("h1").innerText()
@@ -346,7 +376,7 @@ test("service pages have distinct search titles, canonical links and WhatsApp es
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", new RegExp(path + "$"))
     const href = await page.locator("article a[href^='https://wa.me/']").first().getAttribute("href")
     const link = new URL(href!)
-    expect(link.pathname).toBe("/15714588685")
+    expect(link.pathname).toBe("/15715714201")
     expect(link.searchParams.get("text")).toContain(slug.replace("-", " "))
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   }

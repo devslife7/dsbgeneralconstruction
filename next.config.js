@@ -16,11 +16,17 @@ module.exports = {
     ]
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: ["/uploads/**", "/samples/v1/**"].map(pathname => ({
       protocol: "https",
       hostname,
       pathname,
       search: ""
-    }))
+    })).concat({
+      protocol: "https",
+      hostname: "images.pexels.com",
+      pathname: "/photos/186077/pexels-photo-186077.jpeg",
+      search: "?cs=srgb&dl=pexels-binyaminmellish-186077.jpg&fm=jpg"
+    })
   }
 }

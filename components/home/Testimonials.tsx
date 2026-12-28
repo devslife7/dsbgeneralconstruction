@@ -61,7 +61,7 @@ export default async function Testimonials() {
       {/* Section Header */}
       <div className="mb-12 text-center lg:mb-16">
         <h2 className="text-3xl font-semibold text-gray-800 lg:text-5xl">What Our Clients Say</h2>
-        <p className="mt-4 text-lg opacity-60">
+        <p className="mt-4 text-lg text-gray-600">
           {showExamples
             ? "Sample testimonials for design preview"
             : "Reviews from our Northern Virginia projects"}
@@ -83,7 +83,7 @@ export default async function Testimonials() {
 
       {/* CTA */}
       <div className="mt-12 text-center lg:mt-16">
-        <Link href="/work" className={cn(buttonVariants(), "font-light lg:text-lg")}>
+        <Link href="/work" className={cn(buttonVariants(), "font-medium lg:text-lg")}>
           View Our Portfolio
         </Link>
       </div>
@@ -107,7 +107,7 @@ const TestimonialCard = ({ quote, author, role, rating }: TestimonialCardProps) 
     <StarRating rating={rating} />
 
     {/* Quote Text */}
-    <p className="mt-6 flex-1 text-center text-base leading-relaxed opacity-70 lg:text-lg">
+    <p className="mt-6 flex-1 text-center text-base leading-relaxed text-gray-700 lg:text-lg">
       &ldquo;{quote}&rdquo;
     </p>
 
@@ -116,7 +116,7 @@ const TestimonialCard = ({ quote, author, role, rating }: TestimonialCardProps) 
       <div className="relative h-14 w-14 overflow-hidden rounded-full ring-2 ring-primary/20">
         <span
           aria-hidden="true"
-          className="flex h-full w-full items-center justify-center bg-primary text-xl font-bold uppercase text-white"
+          className="flex h-full w-full items-center justify-center bg-primary text-xl font-bold uppercase text-primary-foreground"
         >
           {author
             .trim()
@@ -128,7 +128,7 @@ const TestimonialCard = ({ quote, author, role, rating }: TestimonialCardProps) 
       </div>
       <div className="text-left">
         <p className="font-semibold text-gray-900">{author}</p>
-        <p className="text-sm opacity-60">{role}</p>
+        <p className="text-sm text-gray-600">{role}</p>
       </div>
     </div>
   </div>

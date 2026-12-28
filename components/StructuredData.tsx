@@ -28,9 +28,9 @@ export function BusinessData() {
           "@id": businessId,
           name: business.name,
           url: absoluteUrl("/"),
-          description: `General contractor providing home remodeling and handyman services in ${business.region}.`,
+          description: `General contractor providing home remodeling, commercial construction and handyman services in ${business.region}.`,
           logo: absoluteUrl("/icons/mainLogo.png"),
-          image: absoluteUrl("/images/hero-house.webp"),
+          image: absoluteUrl("/images/house-at-dusk.webp"),
           email: business.email,
           telephone: business.telephone,
           contactPoint: {

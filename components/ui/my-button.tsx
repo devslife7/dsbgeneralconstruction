@@ -13,12 +13,12 @@ const buttonStyles = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-white hover:bg-primary-600 hover:bg-primary-600 focus-visible:ring-custom-white",
+          "bg-primary text-primary-foreground hover:bg-primary-600 focus-visible:ring-primary-700",
         secondary: "bg-blue-100 text-blue-700 hover:bg-blue-200 ",
-        danger: "bg-red-100 text-red-600 hover:bg-red-200",
+        danger: "bg-red-100 text-red-800 hover:bg-red-200",
         cancel: "text-gray-700",
         inverted:
-          "border border-2 border-primary text-primary hover:bg-primary-600 hover:bg-primary-600 hover:text-white focus-visible:ring-custom-white"
+          "border-2 border-primary text-primary-700 hover:bg-primary-600 hover:text-primary-foreground focus-visible:ring-primary-700"
       },
       size: {
         sm: "px-6 py-1 text-base",

@@ -25,21 +25,20 @@ export const metadata: Metadata = {
     : undefined,
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64", type: "image/x-icon" },
-      { url: "/svgs/logo.svg", sizes: "any", type: "image/svg+xml" }
+      { url: "/favicon.ico?v=2", sizes: "16x16 32x32 48x48 64x64", type: "image/x-icon" }
     ],
-    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }
+    apple: { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }
   }
 }
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body id="top" className="bg-custom-white">
+      <body id="top" className="bg-custom-white text-foreground">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-3">
           Skip to content
         </a>
         <Navbar admin={await isAdmin()}>
-          <WhatsAppLink className="min-h-11 justify-self-start bg-primary px-4 text-sm hover:bg-primary-600 lg:ml-6 xl:text-base" />
+          <WhatsAppLink compact className="min-h-11 gap-1.5 px-3 text-sm sm:px-4" />
         </Navbar>
         <main id="main">{children}</main>
         <Footer />

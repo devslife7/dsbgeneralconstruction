@@ -1,4 +1,4 @@
-const primaryColor = "#ff9001"
+const primaryColor = "#ffcb04"
 
 type Props = {
   className?: string

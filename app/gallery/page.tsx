@@ -14,7 +14,7 @@ export default async function GalleryPage() {
   const admin = await isAdmin()
   const data = await gallery(admin)
   return (
-    <section className="min-h-[calc(100dvh-8rem)]">
+    <section className="my-container min-h-[calc(100dvh-8rem)] pb-12 pt-8 sm:py-12 lg:pb-20 lg:pt-14">
       <StructuredData
         nodes={[
           breadcrumbs(["Gallery", "/gallery"]),
@@ -26,7 +26,7 @@ export default async function GalleryPage() {
           }
         ]}
       />
-      <h1 className="sr-only">Project photo gallery</h1>
+      <h1 className="page-title brand-rule mb-6 sm:mb-8">Project photo gallery</h1>
       {admin && !data.projects && (
         <p className="p-4 text-center">
           Gallery editing requires a published project and an up-to-date database.

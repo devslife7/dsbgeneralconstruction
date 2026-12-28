@@ -15,12 +15,10 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
   const media = (large: boolean) => (
     <div
       className={
-        "relative touch-pan-y overflow-hidden rounded-lg " +
+        "relative touch-pan-y overflow-hidden bg-custom-black text-white " +
         (large
           ? "h-[66vh]"
-          : file?.includes("/samples/v1/")
-            ? "aspect-[1100/820]"
-            : "mx-auto h-[500px] max-w-[400px]")
+          : "aspect-[4/3]")
       }
       onTouchStart={e => {
         const t = e.touches[0]
@@ -50,9 +48,9 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
           fill
           src={file}
           alt={title + ", photo " + (index + 1)}
-          sizes={large ? "95vw" : "(min-width:760px) 44vw, 92vw"}
+          sizes={large ? "95vw" : "(min-width:1400px) 770px, (min-width:1024px) 58vw, 100vw"}
           loading="eager"
-          className={large ? "object-contain" : "object-cover"}
+          className="object-contain"
           onError={() => setBroken([...broken, file])}
         />
       )}
@@ -74,7 +72,7 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
   return (
     <>
       {media(false)}
-      <div className="mt-3 flex items-center justify-between">
+      <div className="flex items-center justify-between border-t-2 border-primary bg-custom-black px-1 text-white">
         {controls}
         <Modal open={open} onOpenChange={setOpen}>
           <Modal.Trigger className="flex gap-2 p-3">
@@ -91,7 +89,7 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
         <div className="mt-3 flex gap-3 overflow-auto p-2">
           {urlList.map((src, i) => (
             <button
-              className="relative h-[100px] w-[23%] max-w-[134px] shrink-0 overflow-hidden rounded-lg bg-black/5 opacity-60 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-primary"
+              className="relative h-[100px] w-[23%] max-w-[134px] shrink-0 overflow-hidden bg-black/5 opacity-60 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-primary"
               key={src}
               onClick={() => setIndex(i)}
               aria-pressed={index === i}

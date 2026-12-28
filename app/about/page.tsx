@@ -1,4 +1,4 @@
-import WhatsAppLink from "@/components/WhatsAppLink"
+import EstimateBanner from "@/components/layout/EstimateBanner"
 import Image from "next/image"
 import brand from "@/lib/data/brand.json"
 import AboutPage from "@/public/images/about-page.webp"
@@ -9,55 +9,54 @@ import { business, pageMeta } from "@/lib/site"
 export const metadata = pageMeta(
   "/about",
   "About Our Team",
-  `Meet CSB General Construction and learn how we plan home renovations and repairs with homeowners in ${business.region}.`,
+  `Meet CSB General Construction and learn how we plan residential and commercial projects in ${business.region}.`,
   "/images/about-page.webp",
   "Open kitchen with a dark island, wood cabinetry and pendant lighting"
 )
 
 export default function About() {
   return (
-    <div className="pt-5 lg:pt-20">
+    <>
       <StructuredData nodes={[breadcrumbs(["About", "/about"])]} />
-      <div className="my-container mb-8 text-center lg:mb-20">
-        <h1 className="mb-4 text-center text-2xl font-semibold opacity-80 lg:text-4xl">
-          About {brand.initials} <br className="lg:hidden" /> {brand.descriptor}
-        </h1>
-        <p className="mx-auto max-w-3xl text-center font-light opacity-60 lg:text-lg lg:leading-relaxed">
-          {business.name} is a general contractor serving Northern Virginia, Fort Washington and nearby
-          Maryland communities. We handle{" "}
-          <Link href="/services" className="underline">
-            home remodeling and repairs
-          </Link>
-          , from a single built-in cabinet to a renovation that connects the kitchen, dining room and living
-          space.
-        </p>
-        <p className="mx-auto mt-4 max-w-3xl text-gray-600 lg:text-lg lg:leading-relaxed">
-          During a free in-home consultation, we look at what you want to keep, what needs changing and how
-          you use the space. We discuss the schedule for each phase. You can also{" "}
-          <Link href="/work" className="underline">
-            browse our projects
-          </Link>{" "}
-          and ask for local references.
-        </p>
-      </div>
-      <div className="relative h-[20rem] lg:h-[40rem]">
-        <Image
-          src={AboutPage}
-          fill
-          preload
-          alt="Open kitchen with a dark island, wood cabinetry and pendant lighting"
-          className="object-cover"
-          sizes="100vw"
-          placeholder="blur"
-        />
-      </div>
-      <div className="bg-black py-20 text-center text-white">
-        <h2 className="text-2xl font-semibold">Tell us about your project.</h2>
-
-        <div className="my-container text-center">
-          <WhatsAppLink className="mt-8" />
+      <div className="my-container section-space grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+        <div>
+          <h1 className="page-title brand-rule mb-5">
+            About {brand.initials} {brand.descriptor}
+          </h1>
+          <p className="max-w-prose leading-relaxed text-neutral-700 lg:text-lg">
+            {business.name} is a general contractor serving {business.region}. We handle{" "}
+            <Link href="/services" className="underline">
+              home remodeling and repairs
+            </Link>
+            , from a single built-in cabinet to a renovation that connects the kitchen, dining room and living
+            space. Our{" "}
+            <Link className="underline" href="/services/commercial-construction">
+              commercial construction services
+            </Link>{" "}
+            cover renovations for local businesses.
+          </p>
+          <p className="mt-4 max-w-prose leading-relaxed text-neutral-700 lg:text-lg">
+            During a free on-site consultation, we look at what you want to keep, what needs changing and how
+            you use the space. We discuss the schedule for each phase. You can also{" "}
+            <Link href="/work" className="underline">
+              browse our projects
+            </Link>{" "}
+            and ask for local references.
+          </p>
+        </div>
+        <div className="relative aspect-[4/3] overflow-hidden border-b-4 border-primary lg:aspect-square">
+          <Image
+            src={AboutPage}
+            fill
+            preload
+            alt="Open kitchen with a dark island, wood cabinetry and pendant lighting"
+            className="object-cover"
+            sizes="(min-width:1400px) 640px, (min-width:1024px) 46vw, 100vw"
+            placeholder="blur"
+          />
         </div>
       </div>
-    </div>
+      <EstimateBanner title="Tell us about your project." />
+    </>
   )
 }

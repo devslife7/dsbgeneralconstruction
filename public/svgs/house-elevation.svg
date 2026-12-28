@@ -41,5 +41,5 @@
   <use href="#window" x="216" y="82"/>
   <path fill="currentColor" d="M95 81l7-13h148l10 13z"/>
   <path d="M95 84h165M103 84v28h4V84M137 84v28h4V84M211 84v28h4V84M247 84v28h4V84M102 108h148M168 108V87h16v21M165 108V87h-6v21M187 108V87h6v21M154 112v-2h44v2"/>
-  <path stroke="#ff9100" stroke-width="1.5" d="m131 49 45-44 45 44M95 81h165M28 74l37-34h34M252 39h41l33 35"/>
+  <path stroke="#ffcb04" stroke-width="1.5" d="m131 49 45-44 45 44M95 81h165M28 74l37-34h34M252 39h41l33 35"/>
 </svg>

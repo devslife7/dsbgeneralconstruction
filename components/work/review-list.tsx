@@ -73,8 +73,8 @@ export default function ReviewList({
   const [initialRating, setInitialRating] = useState<number | null>(null)
   const setOpen = (open: boolean) => setInitialRating(open ? 0 : null)
   return (
-    <section className="mt-5">
-      <h2 className="sr-only">Reviews</h2>
+    <section className="mt-6 border-t border-neutral-300 pt-5">
+      <h2 className="mb-3 text-2xl font-bold tracking-tight">Reviews</h2>
       <Rating
         ratingAvg={ratingAvg}
         ratingCount={ratingCount}
@@ -105,7 +105,7 @@ export default function ReviewList({
                 <span className="sr-only">out of 5 stars</span>
               </span>
             </div>
-            {r.comment && <p className="text-gray-500">{r.comment}</p>}
+            {r.comment && <p className="text-gray-700">{r.comment}</p>}
             {admin && <ReviewActions review={r} />}
           </div>
         </article>

@@ -6,7 +6,7 @@ import type { Work } from "@prisma/client"
 const instagram = process.env.INSTAGRAM_HANDLE?.trim().replace(/^@/, "")
 const siteUrl = process.env.SITE_URL?.trim()
 const domain = "csbgeneralconstruction.com"
-const phone = process.env.PUBLIC_PHONE?.trim() || "+1 (571) 458-8685"
+const phone = "571-571-4201"
 const digits = phone.replace(/\D/g, "")
 
 const telephone = "+1" + digits.slice(-10)
@@ -32,7 +32,8 @@ export const serviceAreas = [
       "Silver Spring",
       "Bethesda"
     ]
-  }
+  },
+  { region: "Washington, DC", state: "DC", towns: ["Washington"] }
 ]
 
 export const business = {

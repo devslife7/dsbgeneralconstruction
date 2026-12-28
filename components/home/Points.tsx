@@ -23,16 +23,16 @@ export default function Points() {
     <section
       id="what-to-expect"
       aria-labelledby="expectations-title"
-      className="my-container grid items-center gap-8 pb-6 pt-20 md:grid-cols-[36%_1fr] md:gap-x-[5%] lg:pb-12 lg:pt-28"
+      className="my-container section-space grid items-center gap-8 md:grid-cols-[36%_1fr] md:gap-x-[5%]"
     >
-      <div className="text-center md:text-left">
-        <h2 id="expectations-title" className="text-3xl font-medium lg:text-5xl lg:font-normal xl:pl-5">
+      <div>
+        <h2 id="expectations-title" className="section-title brand-rule">
           What to expect <br />
           from our team
         </h2>
         <div
           aria-hidden="true"
-          className="mx-auto mt-6 aspect-[3/1] max-w-xs bg-[url('/svgs/house-elevation.svg#light')] bg-contain bg-no-repeat md:mt-8 md:max-w-none"
+          className="mt-6 aspect-[3/1] max-w-xs bg-[url('/svgs/house-elevation.svg#light')] bg-contain bg-no-repeat md:mt-8 md:max-w-none"
         />
       </div>
       <ul className="divide-y divide-zinc-300">
@@ -44,11 +44,11 @@ export default function Points() {
             <Icon
               aria-hidden="true"
               strokeWidth={1.75}
-              className="size-8 shrink-0 text-primary lg:size-12 xl:size-14"
+              className="size-11 shrink-0 bg-custom-black p-2.5 text-primary lg:size-14 lg:p-3"
             />
             <div>
-              <h3 className="text-xl font-medium lg:text-2xl">{title}</h3>
-              <p className="mt-1 text-pretty font-light opacity-70 sm:text-lg">{description}</p>
+              <h3 className="text-xl font-bold tracking-tight lg:text-2xl">{title}</h3>
+              <p className="mt-1 text-pretty text-gray-700 sm:text-lg">{description}</p>
             </div>
           </li>
         ))}

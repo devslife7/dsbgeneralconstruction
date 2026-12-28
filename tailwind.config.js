@@ -27,17 +27,16 @@ module.exports = {
         foreground: "hsl(var(--foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
-          // DEFAULT: "#FF9001",
           foreground: "hsl(var(--primary-foreground))",
-          100: "#ffe1b9",
-          200: "#ffcc8b",
-          300: "#ffb85d",
-          400: "#ffa42e",
-          500: "#ff9001",
-          600: "#ef8700",
-          700: "#a25b00",
-          800: "#744100",
-          900: "#462700"
+          100: "#fff5c2",
+          200: "#ffeb91",
+          300: "#ffe166",
+          400: "#ffd641",
+          500: "#ffcb04",
+          600: "#e7b700",
+          700: "#745900",
+          800: "#574300",
+          900: "#352900"
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -64,8 +63,8 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))"
         },
         custom: {
-          white: "#f5f5f5",
-          black: "#232323"
+          white: "#fcfaf7",
+          black: "#191919"
         }
       },
       borderRadius: {

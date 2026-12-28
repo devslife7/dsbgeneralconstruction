@@ -90,7 +90,7 @@ const FormLabel = React.forwardRef<
   return (
     <Label ref={ref} className={className} htmlFor={formItemId} {...props}>
       {children}
-      {required && <span className="ml-1 text-sm opacity-40">*</span>}
+      {required && <span className="ml-1 text-sm text-muted-foreground">*</span>}
     </Label>
   )
 })

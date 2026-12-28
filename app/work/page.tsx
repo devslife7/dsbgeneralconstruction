@@ -8,7 +8,7 @@ import AddWorkTrigger from "@/components/work/add-work-trigger"
 import { ArrowUpRight, ImageOff, Star } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
-import { cn, isVideo } from "@/lib/utils"
+import { isVideo } from "@/lib/utils"
 
 export const metadata = pageMeta(
   "/work",
@@ -22,18 +22,22 @@ export default async function Work() {
     .filter(w => (admin ? w.published : publicProject(w)))
     .map(work => ({ ...work, ...reviewPreview(work) }))
   return (
-    <section className="wrap mb-12 mt-5 lg:mt-10">
+    <section aria-labelledby="work-title" className="my-container pb-12 pt-8 sm:py-12 lg:pb-20 lg:pt-14">
       <StructuredData nodes={[breadcrumbs(["Our Work", "/work"])]} />
-      <div className="mb-6 text-center lg:mb-8">
-        <h1 className="heading">Our Work</h1>
-        <p className="mt-2 font-light text-gray-600">
-          Explore our remodeling and home improvement projects in Northern Virginia.
-        </p>
-        {live.some(work => work.previewReviews) && (
-          <p className="mt-2 text-sm text-gray-600">{previewNotice}</p>
-        )}
+      <div className="mb-6 sm:mb-8">
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-6">
+          <h1 id="work-title" className="page-title brand-rule">Our Work</h1>
+          <div className="max-w-lg">
+            <p className="text-base font-medium leading-snug text-neutral-800 sm:text-xl">
+              Explore our remodeling and home improvement projects in Northern Virginia.
+            </p>
+            {live.some(work => work.previewReviews) && (
+              <p className="mt-2 text-sm text-neutral-600">{previewNotice}</p>
+            )}
+          </div>
+        </div>
         {admin && (
-          <div className="mt-4 flex items-center justify-center gap-5">
+          <div className="mt-5 flex flex-wrap items-center gap-5">
             <AddWorkTrigger />
             <form action={signOut}>
               <button className="underline">Sign out</button>
@@ -42,7 +46,7 @@ export default async function Work() {
         )}
       </div>
       {!live.length && (
-        <p className="py-12 text-center">
+        <p className="border-t border-neutral-300 py-8">
           New projects are coming soon.{" "}
           <Link className="underline" href="/services">
             Explore our remodeling and repair services
@@ -50,47 +54,45 @@ export default async function Work() {
           .
         </p>
       )}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2">
         {live.map(({ id, title, slug, description, files, ratingCount, ratingAvg }, i) => (
           <Link
             key={id}
             href={workPath({ id, slug })}
-            className="group overflow-hidden rounded-lg bg-white shadow-sm transition-shadow hover:shadow-md focus-visible:shadow-md"
+            className="group flex min-w-0 flex-col bg-custom-black text-white"
           >
-            <div
-              className={cn(
-                "relative overflow-hidden bg-background",
-                files[0]?.includes("/samples/v1/") ? "aspect-[1100/820]" : "aspect-[7/8]"
+            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-neutral-800 lg:aspect-[3/2]">
+              {!files[0] ? (
+                <ImageOff aria-hidden className="size-8 text-neutral-400" />
+              ) : isVideo(files[0]) ? (
+                <video
+                  className="h-full w-full object-cover"
+                  src={files[0]}
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <Image
+                  src={files[0]}
+                  alt=""
+                  sizes="(min-width:1400px) 656px, (min-width:1024px) calc(50vw - 44px), (min-width:768px) calc(50vw - 28px), calc(100vw - 32px)"
+                  className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+                  fill
+                  preload={i === 0}
+                />
               )}
-            >
-              {files[0] &&
-                (isVideo(files[0]) ? (
-                  <video
-                    className="h-full w-full object-cover"
-                    src={files[0]}
-                    muted
-                    playsInline
-                    preload="metadata"
-                  />
-                ) : (
-                  <Image
-                    src={files[0]}
-                    alt={title}
-                    sizes="(min-width:1400px) 316px, (min-width:1280px) calc(25vw - 34px), (min-width:1024px) calc((100vw - 112px) / 3), (min-width:640px) calc(50vw - 28px), calc(100vw - 32px)"
-                    className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-                    fill
-                    preload={i === 0}
-                  />
-                ))}
             </div>
-            <div className="break-words p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="min-w-0 text-xl font-semibold tracking-tight text-gray-800">{title}</h2>
-                <ArrowUpRight aria-hidden className="mt-1 shrink-0 text-primary" size={20} />
+            <div className="flex flex-1 flex-col break-words p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="min-w-0 text-2xl font-bold leading-tight tracking-tight lg:text-3xl">{title}</h2>
+                <span className="grid size-9 shrink-0 place-items-center bg-primary text-primary-foreground group-hover:bg-primary-400 sm:size-10">
+                  <ArrowUpRight aria-hidden size={22} />
+                </span>
               </div>
-              {description && <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>}
+              {description && <p className="mt-2 max-w-prose leading-relaxed text-neutral-200">{description}</p>}
               {ratingCount > 0 && ratingAvg != null && (
-                <span className="mt-3 flex items-center gap-1.5 text-sm text-gray-600">
+                <span className="mt-auto flex items-center gap-2 pt-5 text-sm text-neutral-200">
                   <Star aria-hidden className="fill-primary text-primary" size={16} />
                   {ratingAvg.toFixed(1)} ({ratingCount} {ratingCount === 1 ? "review" : "reviews"})
                 </span>
@@ -101,8 +103,8 @@ export default async function Work() {
       </div>
       {admin && (
         <section className="mt-14">
-          <h2 className="text-2xl">Private projects</h2>
-          <p className="mb-4">Only visible to you. Check existing photos and reviews before publishing.</p>
+          <h2 className="text-3xl font-bold tracking-tight">Private projects</h2>
+          <p className="mb-4 mt-2 text-neutral-700">Only visible to you. Check existing photos and reviews before publishing.</p>
           {works
             .filter(w => !w.published)
             .map(w => (

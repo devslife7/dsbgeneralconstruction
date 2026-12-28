@@ -67,7 +67,7 @@ export default function PhotoGrid({ photos, projects }: GalleryData) {
         </div>
       )}
       {!items.length && <p className="py-16 text-center">No gallery photos yet.</p>}
-      <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-4 lg:gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         {items.map((photo, i) => (
           <div key={photo.key} className="relative aspect-square bg-muted">
             <button

@@ -28,7 +28,7 @@ export default async function Detail({ params }: Props) {
   const preview = reviewPreview(work)
   const { ratingCount, ratingAvg } = preview ?? work
   return (
-    <section className="my-container mb-12 justify-center lg:flex lg:gap-8">
+    <section className="my-container pb-12 pt-6 lg:pb-20 lg:pt-8">
       {work.published && !isSample(work) && (
         <StructuredData
           nodes={[
@@ -43,39 +43,41 @@ export default async function Detail({ params }: Props) {
           ]}
         />
       )}
-      <div className="mx-auto min-w-0 max-w-2xl basis-3/4">
-        <Link
-          className="mb-1 inline-flex items-center gap-2 py-2 font-medium underline opacity-70"
-          href="/work"
-        >
-          <ArrowLeft size={18} /> Back to our work
-        </Link>
-        <ImageGallery key={JSON.stringify([work.id, work.files])} urlList={work.files} title={work.title} />
-      </div>
-      <div className="mx-auto mt-5 min-w-0 basis-2/4 break-words sm:max-w-sm">
-        {!work.published && <p className="mb-3 text-gray-500">Private project</p>}
-        <h1 className="text-xl font-semibold">{work.title}</h1>
-        {preview && <p className="mt-2 text-sm text-gray-600">{previewNotice}</p>}
-        {admin && work.id > 0 && <WorkOptions work={work} />}
-        {work.description && <p className="mt-3 text-gray-500">{work.description}</p>}
-        {work.published && (
-          <a
-            className="mt-4 inline-block font-medium text-[#08784c] underline underline-offset-4"
-            target="_blank"
-            rel="noopener noreferrer"
-            href={`${business.whatsapp}?text=${encodeURIComponent("Hi CSB, I'd like an estimate for a project like this one. " + absoluteUrl(workPath(work)))}`}
-          >
-            Ask about similar work on WhatsApp
-          </a>
-        )}
-        <ReviewList
-          reviews={preview?.previewReviews ?? work.Reviews}
-          admin={admin && !preview}
-          workId={work.id}
-          canReview={work.id > 0 && work.published}
-          ratingCount={ratingCount}
-          ratingAvg={Number((ratingAvg ?? 0).toFixed(1))}
-        />
+      <Link
+        className="mb-5 inline-flex items-center gap-2 py-2 font-semibold text-neutral-700 underline underline-offset-4"
+        href="/work"
+      >
+        <ArrowLeft size={18} /> Back to our work
+      </Link>
+      <h1 className="page-title brand-rule mb-7 break-words">{work.title}</h1>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="min-w-0">
+          <ImageGallery key={JSON.stringify([work.id, work.files])} urlList={work.files} title={work.title} />
+        </div>
+        <div className="min-w-0 break-words border-t-4 border-primary pt-5">
+          {!work.published && <p className="mb-3 text-gray-700">Private project</p>}
+          {preview && <p className="mt-2 text-sm text-gray-600">{previewNotice}</p>}
+          {admin && work.id > 0 && <WorkOptions work={work} />}
+          {work.description && <p className="mt-3 text-gray-700">{work.description}</p>}
+          {work.published && (
+            <a
+              className="mt-4 inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:bg-primary-600"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={`${business.whatsapp}?text=${encodeURIComponent("Hi CSB, I'd like an estimate for a project like this one. " + absoluteUrl(workPath(work)))}`}
+            >
+              Ask about similar work on WhatsApp
+            </a>
+          )}
+          <ReviewList
+            reviews={preview?.previewReviews ?? work.Reviews}
+            admin={admin && !preview}
+            workId={work.id}
+            canReview={work.id > 0 && work.published}
+            ratingCount={ratingCount}
+            ratingAvg={Number((ratingAvg ?? 0).toFixed(1))}
+          />
+        </div>
       </div>
     </section>
   )

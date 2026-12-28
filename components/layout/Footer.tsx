@@ -13,7 +13,7 @@ const link = "inline-flex min-h-10 items-center gap-2 transition-colors hover:te
 
 export default function Footer() {
   return (
-    <footer className="bg-custom-black text-[0.9375rem] text-neutral-300 [&_a:focus-visible]:outline-primary">
+    <footer className="border-t-2 border-primary bg-custom-black text-[0.9375rem] text-neutral-300 [&_a:focus-visible]:outline-primary">
       <div className="my-container">
         <div className="grid gap-y-8 pt-10 sm:grid-cols-[1fr_2fr] sm:gap-x-8 sm:gap-y-10 lg:grid-cols-[auto_1fr_2.2fr_2fr] lg:pt-16 xl:gap-x-16">
           <div className="sm:col-span-2 sm:max-lg:grid sm:max-lg:grid-cols-[1fr_auto] sm:max-lg:items-center lg:col-span-1 lg:pb-14">
@@ -22,7 +22,7 @@ export default function Footer() {
                 <BrandLink />
               </div>
               <p className="mt-4 max-w-[32ch] leading-relaxed">
-                Home remodeling and handyman services in {business.region}.
+                Home remodeling, commercial construction and handyman services in {business.region}.
               </p>
             </div>
             <WhatsAppLink className="mt-6 sm:max-lg:mt-0" />

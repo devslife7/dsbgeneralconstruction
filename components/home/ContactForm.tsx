@@ -1,5 +1,5 @@
 "use client"
-import { CircleCheck, Send } from "lucide-react"
+import { CircleCheck } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRef, useState } from "react"
@@ -16,7 +16,7 @@ const fields = [
   { name: "phone", label: "Phone (optional)", type: "tel", placeholder: "Your phone number" },
   {
     name: "message",
-    label: "Message",
+    label: "Project details",
     type: "textarea",
     placeholder: "Tell us about your project"
   }
@@ -90,7 +90,7 @@ export default function ContactForm() {
             "aria-invalid": !!error,
             "aria-describedby": error ? "error-" + name : undefined,
             className:
-              "rounded-lg border-[#c2c5cc] bg-white py-3 text-zinc-700 placeholder:opacity-100 focus-visible:ring-primary-700 aria-[invalid=true]:border-destructive"
+              "rounded-lg border-[#c2c5cc] bg-white py-3 text-zinc-800 focus-visible:ring-primary-700 aria-[invalid=true]:border-destructive"
           }
           return (
             <div key={name} className={name === "name" || name === "message" ? "sm:col-span-2" : undefined}>
@@ -121,11 +121,10 @@ export default function ContactForm() {
       <Button
         type="submit"
         responsive
-        className="mt-6 min-h-14 gap-3 rounded-lg text-xl font-bold hover:bg-primary/90 focus-visible:ring-primary-700"
+        className="mt-6 min-h-12 rounded-md bg-primary font-semibold text-primary-foreground hover:bg-primary-600 focus-visible:ring-zinc-900"
         disabled={isSubmitting}
       >
-        <Send aria-hidden="true" className="size-6" strokeWidth={1.75} />
-        {isSubmitting ? "Sending…" : "Send Message"}
+        {isSubmitting ? "Sending…" : "Request an estimate"}
       </Button>
       <p role="status" className="mt-3 text-destructive empty:hidden">
         {status?.message}

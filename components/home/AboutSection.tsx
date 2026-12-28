@@ -1,34 +1,36 @@
-import KitchenBg from "@/public/images/kitchen-bg.webp"
 import Image from "next/image"
 import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { business } from "@/lib/site"
+import portrait from "@/public/images/csb-portrait.webp"
 import { buttonVariants } from "../ui/button"
 
 export default function AboutSection() {
   return (
-    <div className="my-container my-12 grid text-center lg:grid-cols-2 lg:text-left">
-      <div className="m-auto w-full max-w-lg space-y-8 lg:order-1 lg:space-y-10 lg:max-xl:ml-6">
-        <h2 className="text-balance text-3xl font-medium lg:text-5xl lg:font-normal">
-          Home Remodeling in {business.region}
+    <section
+      aria-labelledby="about-csb"
+      className="grid bg-custom-black text-white md:grid-cols-[min(42%,606px)_1fr]"
+    >
+      <Image
+        src={portrait}
+        alt="CSB team member wearing the company’s embroidered black polo"
+        sizes="(min-width:1443px) 606px, (min-width:768px) 42vw, 100vw"
+        className="h-[min(115vw,32rem)] w-full object-cover object-top md:h-full md:max-h-[42rem]"
+      />
+      <div className="flex flex-col items-start justify-center px-4 py-10 sm:p-10 lg:p-14 xl:px-20">
+        <h2
+          id="about-csb"
+          className="section-title brand-rule max-w-[16ch]"
+        >
+          Meet the team behind CSB
         </h2>
-        <p className="text-lg font-light opacity-70">
-          CSB General Construction remodels kitchens, bathrooms and living spaces. For smaller jobs, our{" "}
-          <Link className="underline underline-offset-4" href="/services/handyman">
-            handyman services
-          </Link>{" "}
-          cover tasks like fitting a shelf, replacing trim or repairing a section of flooring.
+        <p className="my-6 max-w-md text-lg leading-relaxed text-neutral-200">
+          We’re CSB General Construction. We remodel homes and renovate commercial spaces across Northern
+          Virginia, Maryland, and Washington, DC. We’ll walk the property with you and put together a free
+          estimate for the work.
         </p>
-        <Link href="/about" className={cn(buttonVariants(), "mt-10 font-light lg:text-lg")}>
-          More About Us
+        <Link href="#estimate" className={buttonVariants({ size: "lg" })}>
+          Request a free estimate
         </Link>
       </div>
-      <Image
-        src={KitchenBg}
-        sizes="(min-width:1024px) 50vw, 100vw"
-        alt="Kitchen island with pendant lights, white cabinets and wood flooring"
-        className="mx-auto mt-10 lg:mx-0 lg:mt-0"
-      />
-    </div>
+    </section>
   )
 }

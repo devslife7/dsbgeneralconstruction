@@ -18,7 +18,7 @@ const Label = React.forwardRef<
     }
 >(({ className, children, required, ...props }, ref) => (
   <LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props}>
-    {children} {required && <span className="text-sm opacity-40">*</span>}
+    {children} {required && <span className="text-sm text-muted-foreground">*</span>}
   </LabelPrimitive.Root>
 ))
 Label.displayName = LabelPrimitive.Root.displayName

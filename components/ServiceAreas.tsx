@@ -9,12 +9,14 @@ export default function ServiceAreas({ className }: { className?: string }) {
         <div key={region}>
           <dt className="font-semibold">{region}</dt>
           <dd className="text-pretty">
-            {towns.map((town, index) => (
-              <Fragment key={town}>
-                {index > 0 && ", "}
-                <span className="whitespace-nowrap">{town}</span>
-              </Fragment>
-            ))}
+            {region === "Washington, DC"
+              ? "Citywide"
+              : towns.map((town, index) => (
+                  <Fragment key={town}>
+                    {index > 0 && ", "}
+                    <span className="whitespace-nowrap">{town}</span>
+                  </Fragment>
+                ))}
           </dd>
         </div>
       ))}
