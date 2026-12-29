@@ -4,14 +4,21 @@ import { useRef, useState } from "react"
 import { isVideo } from "@/lib/utils"
 import { Modal } from "@/components/ui/modal"
 import { ArrowLeft, ArrowRight, Expand } from "lucide-react"
+import { VideoPreview } from "./video-preview"
 
 export default function ImageGallery({ urlList, title }: { urlList: string[]; title: string }) {
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [broken, setBroken] = useState<string[]>([])
   const start = useRef<{ x: number; y: number } | null>(null)
   const file = urlList[index]
-  const slide = (step: number) => setIndex(prev => (prev + step + urlList.length) % urlList.length)
+  const photo = urlList.find(src => !isVideo(src) && !broken.includes(src))
+  const select = (next: number) => {
+    setPlaying(false)
+    setIndex(next)
+  }
+  const slide = (step: number) => select((index + step + urlList.length) % urlList.length)
   const media = (large: boolean) => (
     <div
       className={
@@ -35,14 +42,27 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
       {!file || broken.includes(file) ? (
         <p className="p-6">Media unavailable</p>
       ) : isVideo(file) ? (
-        <video
-          className="h-full w-full"
-          key={file}
-          playsInline
-          controls
-          src={file}
-          onError={() => setBroken([...broken, file])}
-        />
+        playing && large === open ? (
+          <video
+            className="h-full w-full"
+            key={file}
+            playsInline
+            controls
+            autoPlay
+            aria-label={title + ", video " + (index + 1)}
+            src={file}
+            onError={() => setBroken(previous => [...previous, file])}
+          />
+        ) : (
+          <button
+            type="button"
+            className="absolute inset-0"
+            aria-label={"Play " + title + ", video " + (index + 1)}
+            onClick={() => setPlaying(true)}
+          >
+            <VideoPreview photo={photo} sizes={large ? "95vw" : "(min-width:1024px) 58vw, 100vw"} play />
+          </button>
+        )
       ) : (
         <Image
           fill
@@ -74,7 +94,10 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
       {media(false)}
       <div className="flex items-center justify-between border-t-2 border-primary bg-custom-black px-1 text-white">
         {controls}
-        <Modal open={open} onOpenChange={setOpen}>
+        <Modal open={open} onOpenChange={value => {
+          setPlaying(false)
+          setOpen(value)
+        }}>
           <Modal.Trigger className="flex gap-2 p-3">
             <Expand size={20} />
             Enlarge
@@ -91,14 +114,14 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
             <button
               className="relative h-[100px] w-[23%] max-w-[134px] shrink-0 overflow-hidden bg-black/5 opacity-60 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-primary"
               key={src}
-              onClick={() => setIndex(i)}
+              onClick={() => select(i)}
               aria-pressed={index === i}
-              aria-label={"Show item " + (i + 1)}
+              aria-label={`Show ${isVideo(src) ? "video" : "photo"} ${i + 1}`}
             >
               {broken.includes(src) ? (
                 i + 1
               ) : isVideo(src) ? (
-                <video src={src} muted preload="metadata" className="h-full w-full object-cover" />
+                <VideoPreview photo={photo} sizes="134px" />
               ) : (
                 <Image src={src} alt="" fill sizes="134px" className="object-cover" />
               )}

@@ -23,7 +23,8 @@ import { verifyContactToken } from "@/lib/turnstile"
 import { contactEmail } from "@/lib/contact-email"
 import * as auth from "@/lib/auth"
 import { isAdmin, challengeCookie, sessionCookie } from "@/lib/auth"
-import { objectKey } from "@/lib/storage"
+import { checkMedia, objectKey } from "@/lib/storage"
+import { UploadSchema, WorkSchemaServer } from "@/lib/validators/work"
 import { project, portfolio } from "@/lib/portfolio"
 import { prisma } from "@/lib/db"
 
@@ -69,6 +70,38 @@ it("rejects foreign file URLs and malformed form submissions", async () => {
   expect(() => objectKey("https://example.org/anything")).toThrow()
   expect((await sendContactEmail({})).success).toBe(false)
   expect((await addReview({ name: "a", rating: 5.5 })).status).toBe(400)
+})
+it.each([
+  ["image/jpeg", 10_000_000],
+  ["video/mp4", 50_000_000],
+  ["video/quicktime", 50_000_000],
+  ["video/webm", 50_000_000]
+] as const)("enforces the %s limit before upload and when saving", async (type, limit) => {
+  const admin = vi.spyOn(auth, "requireAdmin").mockResolvedValue(undefined)
+  try {
+    const { token, pathname } = await authorizeUpload(type, limit)
+    expect(getPayloadFromClientToken(token)).toMatchObject({ maximumSizeInBytes: limit })
+    const url = "https://" + hostname + "/" + pathname
+    for (const size of [0, limit, limit + 1]) {
+      const file = new File([], "upload", { type })
+      Object.defineProperty(file, "size", { value: size })
+      expect(UploadSchema.safeParse([file]).success).toBe(size === limit)
+      vi.mocked(head).mockResolvedValueOnce({ url, size, contentType: type } as Awaited<ReturnType<typeof head>>)
+      if (size === limit) await expect(checkMedia(url)).resolves.toBe(type)
+      else {
+        await expect(authorizeUpload(type, size)).rejects.toThrow("Invalid file")
+        await expect(checkMedia(url)).rejects.toThrow("Invalid project media")
+      }
+    }
+  } finally {
+    admin.mockRestore()
+  }
+})
+
+it("allows 15 photos and videos combined per project", () => {
+  const files = Array.from({ length: 15 }, (_, i) => `https://example.org/${i}.${i % 2 ? "jpg" : "mp4"}`)
+  expect(WorkSchemaServer.shape.files.safeParse(files).success).toBe(true)
+  expect(WorkSchemaServer.shape.files.safeParse([...files, "https://example.org/extra.mp4"]).success).toBe(false)
 })
 it("allows the owner and valid additional admin addresses", () => {
   vi.stubEnv("ADMIN_EMAILS", " Admin@dsb.example, invalid, , other@dsb.example")

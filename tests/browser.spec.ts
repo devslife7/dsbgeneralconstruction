@@ -117,6 +117,38 @@ test("public navigation, metadata, mobile gallery and contact validation", async
 import { createServer } from "node:http"
 import { PrismaClient } from "@prisma/client"
 
+test("browsing and enlarging video previews only requests the video after Play", async ({ page }) => {
+  const url = process.env.TEST_DATABASE_URL
+  test.skip(!url, "Requires a local dsb_test database")
+  const db = new PrismaClient({ datasources: { db: { url } } })
+  const src = "https://" + hostname + "/uploads/" + crypto.randomUUID() + ".mp4"
+  const title = "Video preview test"
+  const work = await db.work.create({
+    data: { title, published: true, files: [src, "/projects/sage-kitchen-1.webp"] }
+  })
+  let requests = 0
+  try {
+    await page.route(src, async route => {
+      requests++
+      await route.fulfill({ status: 204 })
+    })
+    await page.goto("/work")
+    await page.getByRole("link", { name: new RegExp(title) }).click()
+    await page.getByRole("button", { name: "Show photo 2" }).click()
+    await page.getByRole("button", { name: "Show video 1" }).click()
+    await page.getByRole("button", { name: "Enlarge" }).click()
+    const viewer = page.getByRole("dialog")
+    await expect(viewer.getByRole("button", { name: /Play Video preview test/ })).toBeVisible()
+    await expect(page.locator("video")).toHaveCount(0)
+    expect(requests).toBe(0)
+    await viewer.getByRole("button", { name: /Play Video preview test/ }).click()
+    await expect.poll(() => requests).toBeGreaterThan(0)
+  } finally {
+    await db.work.delete({ where: { id: work.id } })
+    await db.$disconnect()
+  }
+})
+
 test("owner login, edit, public review, moderation, contact and logout", async ({ page, browser }) => {
   const url = process.env.TEST_DATABASE_URL
   test.skip(!url, "Requires a local dsb_test database and a production build")

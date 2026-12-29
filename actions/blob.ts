@@ -2,11 +2,11 @@
 import { randomUUID } from "node:crypto"
 import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client"
 import { requireAdmin } from "@/lib/auth"
-import { ACCEPTED_FILE_TYPES, MAX_FILE_SIZE } from "@/lib/constants"
+import { ACCEPTED_FILE_TYPES, validUploadSize } from "@/lib/constants"
 
 export async function authorizeUpload(fileType: string, size: number) {
   await requireAdmin()
-  if (!ACCEPTED_FILE_TYPES.includes(fileType) || !Number.isInteger(size) || size <= 0 || size > MAX_FILE_SIZE)
+  if (!ACCEPTED_FILE_TYPES.includes(fileType) || !validUploadSize(fileType, size))
     throw Error("Invalid file")
   const extension = fileType === "video/quicktime" ? "mov" : fileType.split("/")[1]
   const pathname = "uploads/" + randomUUID() + "." + extension

@@ -1,6 +1,6 @@
 import "server-only"
 import { head, del } from "@vercel/blob"
-import { ACCEPTED_FILE_TYPES, MAX_FILE_SIZE } from "./constants"
+import { ACCEPTED_FILE_TYPES, validUploadSize } from "./constants"
 import { hostname } from "./data/blob.json"
 
 const uploadPath =
@@ -23,9 +23,8 @@ export async function checkMedia(file: string, allowSample = false) {
   const meta = await head(key)
   if (
     meta.url !== file ||
-    !meta.size ||
-    meta.size > MAX_FILE_SIZE ||
-    !ACCEPTED_FILE_TYPES.includes(meta.contentType)
+    !ACCEPTED_FILE_TYPES.includes(meta.contentType) ||
+    !validUploadSize(meta.contentType, meta.size)
   )
     throw Error("Invalid project media")
   return meta.contentType

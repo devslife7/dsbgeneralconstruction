@@ -1,5 +1,6 @@
 "use client"
 import { upload } from "../upload"
+import { VideoPreview } from "../video-preview"
 import { addWork, updateWork } from "@/actions/work"
 import { ACCEPTED_FILE_TYPES, MAX_PROJECT_FILES } from "@/lib/constants"
 import { UploadSchema, WorkSchema } from "@/lib/validators/work"
@@ -25,6 +26,7 @@ export default function WorkForm({
   const [media, setMedia] = useState<Preview[]>(() => originalFiles.map(src => ({ src })))
   const picker = useRef<HTMLInputElement>(null)
   const previews = useRef(new Set<string>())
+  const previewPhoto = media.find(item => item.file ? item.file.type.startsWith("image/") : !isVideo(item.src))?.src
   useEffect(() => {
     const urls = previews.current
     return () => urls.forEach(url => URL.revokeObjectURL(url))
@@ -117,13 +119,7 @@ export default function WorkForm({
                 return (
                   <div key={item.src} className="relative aspect-square rounded-md bg-background">
                     {video ? (
-                      <video
-                        className="h-full w-full rounded-md object-cover"
-                        src={item.src}
-                        muted
-                        playsInline
-                        preload="metadata"
-                      />
+                      <VideoPreview photo={previewPhoto} sizes="110px" />
                     ) : (
                       <Image
                         src={item.src}
@@ -167,7 +163,7 @@ export default function WorkForm({
           >
             <Plus size={16} /> Add photos or videos
           </button>
-          <p className="text-xs text-gray-600">Up to 10 MB each. The first item is the cover.</p>
+          <p className="text-xs text-gray-600">Photos up to 10 MB. Videos up to 50 MB. The first item is the cover.</p>
         </div>
         {error && <p role="alert">{error}</p>}
         <button className="cta" disabled={busy}>

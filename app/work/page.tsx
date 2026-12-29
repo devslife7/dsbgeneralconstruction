@@ -9,6 +9,7 @@ import { ArrowUpRight, ImageOff, Star } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { isVideo } from "@/lib/utils"
+import { VideoPreview } from "@/components/work/video-preview"
 
 export const metadata = pageMeta(
   "/work",
@@ -65,12 +66,9 @@ export default async function Work() {
               {!files[0] ? (
                 <ImageOff aria-hidden className="size-8 text-neutral-400" />
               ) : isVideo(files[0]) ? (
-                <video
-                  className="h-full w-full object-cover"
-                  src={files[0]}
-                  muted
-                  playsInline
-                  preload="metadata"
+                <VideoPreview
+                  photo={files.find(src => !isVideo(src))}
+                  sizes="(min-width:1400px) 656px, (min-width:768px) 50vw, 100vw"
                 />
               ) : (
                 <Image
@@ -131,7 +129,7 @@ function PrivatePreview({ files }: { files: string[] }) {
       {photo ? (
         <Image src={photo} alt="" fill sizes="80px" className="object-cover" />
       ) : files[0] ? (
-        <video src={files[0]} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+        <VideoPreview sizes="80px" />
       ) : (
         <ImageOff size={20} className="text-gray-500" />
       )}
