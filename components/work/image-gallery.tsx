@@ -6,6 +6,37 @@ import { Modal } from "@/components/ui/modal"
 import { ArrowLeft, ArrowRight, Expand } from "lucide-react"
 import { VideoPreview } from "./video-preview"
 
+function SlidePhoto({ src, label, large, showThumbnail, onError }: {
+  src: string
+  label: string
+  large: boolean
+  showThumbnail: boolean
+  onError: () => void
+}) {
+  const [ready, setReady] = useState(false)
+  return (
+    <>
+      {label && showThumbnail && !ready && (
+        <Image src={src} alt="" aria-hidden fill sizes="134px" loading="eager" className="object-contain" />
+      )}
+      <Image
+        fill
+        src={src}
+        alt={label}
+        aria-hidden={!label}
+        sizes={large
+          ? "(min-width:1152px) 1100px, 95vw"
+          : "(min-width:1400px) 770px, (min-width:1024px) 58vw, 100vw"}
+        loading="eager"
+        fetchPriority={label ? "high" : "low"}
+        className={label ? "object-contain" : "pointer-events-none object-contain opacity-0"}
+        onLoad={() => setReady(true)}
+        onError={onError}
+      />
+    </>
+  )
+}
+
 export default function ImageGallery({ urlList, title }: { urlList: string[]; title: string }) {
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
@@ -18,7 +49,12 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
     setPlaying(false)
     setIndex(next)
   }
-  const slide = (step: number) => select((index + step + urlList.length) % urlList.length)
+  const slide = (step: number) => {
+    setPlaying(false)
+    setIndex(current => (current + step + urlList.length) % urlList.length)
+  }
+  const nextIndex = (index + 1) % urlList.length
+  const previousIndex = (index + urlList.length - 1) % urlList.length
   const media = (large: boolean) => (
     <div
       className={
@@ -39,6 +75,21 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
         start.current = null
       }}
     >
+      {urlList.map((src, i) => {
+        const active = i === index
+        const adjacent = i === nextIndex || i === previousIndex
+        if ((!active && (!adjacent || large !== open)) || isVideo(src) || broken.includes(src)) return null
+        return (
+          <SlidePhoto
+            key={i}
+            src={src}
+            label={active ? title + ", photo " + (i + 1) : ""}
+            large={large}
+            showThumbnail={i !== 0 || large}
+            onError={() => setBroken(previous => previous.includes(src) ? previous : [...previous, src])}
+          />
+        )
+      })}
       {!file || broken.includes(file) ? (
         <p className="p-6">Media unavailable</p>
       ) : isVideo(file) ? (
@@ -63,17 +114,7 @@ export default function ImageGallery({ urlList, title }: { urlList: string[]; ti
             <VideoPreview photo={photo} sizes={large ? "95vw" : "(min-width:1024px) 58vw, 100vw"} play />
           </button>
         )
-      ) : (
-        <Image
-          fill
-          src={file}
-          alt={title + ", photo " + (index + 1)}
-          sizes={large ? "95vw" : "(min-width:1400px) 770px, (min-width:1024px) 58vw, 100vw"}
-          loading="eager"
-          className="object-contain"
-          onError={() => setBroken([...broken, file])}
-        />
-      )}
+      ) : null}
     </div>
   )
   const controls = urlList.length > 1 && (
